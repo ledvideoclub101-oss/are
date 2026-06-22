@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Are — Red Descentralizada</title>
+<style>
+:root {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-hover: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d29922;
+    --accent4: #f78166;
+    --accent5: #bc8cff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+/* Header */
+header {
+    border-bottom: 1px solid var(--border);
+    padding: 24px 0 20px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+header h1 { font-size: 1.5em; font-weight: 700; letter-spacing: -0.02em; }
+header h1 span { color: var(--accent5); }
+header .subtitle { color: var(--text-dim); font-size: 0.85em; margin-top: 2px; }
+.status-indicator {
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 500;
+}
+.status-indicator.online { background: rgba(63,185,80,0.12); color: var(--accent2); }
+.status-indicator.offline { background: rgba(247,102,118,0.12); color: var(--accent4); }
+.status-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+}
+.status-dot.online { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+.status-dot.offline { background: var(--accent4); }
+.status-dot.warning { background: var(--accent3); box-shadow: 0 0 6px var(--accent3); }
+
+/* Cards grid */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+}
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    transition: border-color 0.2s;
+}
+.card:hover { border-color: #484f58; }
+.card .card-label {
+    font-size: 0.75em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+.card .card-value {
+    font-size: 1.6em;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.card .card-value.accent { color: var(--accent); }
+.card .card-value.green { color: var(--accent2); }
+.card .card-value.yellow { color: var(--accent3); }
+.card .card-value.red { color: var(--accent4); }
+.card .card-value.purple { color: var(--accent5); }
+.card .card-sub {
+    font-size: 0.8em;
+    color: var(--text-dim);
+    margin-top: 4px;
+}
+.card .card-icon { font-size: 1.2em; margin-bottom: 4px; }
+
+/* Sections */
+.section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+}
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.section h2 {
+    font-size: 1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+}
+.section .badge {
+    font-size: 0.75em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+}
+.badge.green { background: rgba(63,185,80,0.15); color: var(--accent2); }
+.badge.yellow { background: rgba(210,153,34,0.15); color: var(--accent3); }
+.badge.red { background: rgba(247,102,118,0.15); color: var(--accent4); }
+.badge.blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+
+/* Detail rows */
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(48,54,61,0.5);
+    font-size: 0.9em;
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-row .label { color: var(--text-dim); }
+.detail-row .value { font-weight: 500; font-family: monospace; font-size: 0.95em; }
+.detail-row .value.green { color: var(--accent2); }
+.detail-row .value.red { color: var(--accent4); }
+.detail-row .value.accent { color: var(--accent); }
+
+/* Tables */
+.table-wrapper { overflow-x: auto; }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88em;
+}
+th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+th {
+    color: var(--text-dim);
+    font-weight: 500;
+    font-size: 0.78em;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.02); }
+td .peer-name { color: var(--accent); font-weight: 500; }
+td .cid-preview { font-family: monospace; font-size: 0.9em; color: var(--accent3); }
+td .timestamp { font-size: 0.85em; color: var(--text-dim); }
+.empty-state {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--text-dim);
+    font-style: italic;
+    font-size: 0.9em;
+}
+
+/* Progress bar */
+.progress-bar {
+    background: #21262d;
+    border-radius: 20px;
+    height: 6px;
+    margin: 8px 0;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+    background: linear-gradient(90deg, var(--accent3), var(--accent2));
+}
+
+/* Buttons */
+.actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-hover);
+    color: var(--text);
+    font-size: 0.88em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+}
+.btn:hover { background: #21262d; border-color: var(--accent); }
+.btn:active { transform: scale(0.97); }
+.btn.primary {
+    background: rgba(88,166,255,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+.btn.primary:hover { background: rgba(88,166,255,0.22); }
+.btn.success {
+    background: rgba(63,185,80,0.12);
+    border-color: var(--accent2);
+    color: var(--accent2);
+}
+.btn.success:hover { background: rgba(63,185,80,0.22); }
+.btn.purple {
+    background: rgba(188,140,255,0.12);
+    border-color: var(--accent5);
+    color: var(--accent5);
+}
+.btn.purple:hover { background: rgba(188,140,255,0.22); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:disabled:hover { border-color: var(--border); background: var(--bg-hover); }
+
+/* Flash messages */
+.flash-container { position: fixed; top: 16px; right: 16px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; max-width: 380px; }
+.flash {
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 0.88em;
+    animation: slideIn 0.3s ease;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+.flash.success { background: rgba(63,185,80,0.18); color: var(--accent2); border: 1px solid rgba(63,185,80,0.3); }
+.flash.error { background: rgba(247,102,118,0.18); color: var(--accent4); border: 1px solid rgba(247,102,118,0.3); }
+.flash.info { background: rgba(88,166,255,0.18); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); }
+
+/* Mini grid for inner sections */
+.mini-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+}
+.mini-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(48,54,61,0.5);
+    border-radius: 8px;
+    padding: 12px 14px;
+}
+.mini-card .mc-label { font-size: 0.7em; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.04em; }
+.mini-card .mc-value { font-size: 1.1em; font-weight: 600; margin-top: 3px; }
+.mini-card .mc-value.green { color: var(--accent2); }
+.mini-card .mc-value.red { color: var(--accent4); }
+.mini-card .mc-value.yellow { color: var(--accent3); }
+
+/* Timestamp */
+.timestamp {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.78em;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+.timestamp button {
+    background: none; border: none; color: var(--accent); cursor: pointer; font-size: inherit;
+    text-decoration: underline; text-underline-offset: 2px;
+}
+.timestamp button:hover { color: var(--accent2); }
+
+/* Tags */
+.tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75em;
+    font-weight: 600;
+}
+.tag.blue { background: rgba(88,166,255,0.15); color: var(--accent); }
+.tag.green { background: rgba(63,185,80,0.15); color: var(--accent2); }
+.tag.purple { background: rgba(188,140,255,0.15); color: var(--accent5); }
+.tag.yellow { background: rgba(210,153,34,0.15); color: var(--accent3); }
+
+/* Responsive */
+@media (max-width: 600px) {
+    .container { padding: 14px; }
+    .grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    header h1 { font-size: 1.2em; }
+    .section { padding: 14px 16px; }
+    table { font-size: 0.8em; }
+    th, td { padding: 6px 8px; }
+}
+</style>
+</head>
+<body>
+<div class="flash-container" id="flash-container"></div>
+<div class="container">
+
+<!-- Header -->
+<header>
+    <div>
+        <h1>🌐 Red <span>Descentralizada</span></h1>
+        <div class="subtitle">Are — IPFS · P2P · Almacenamiento Distribuido</div>
+    </div>
+    <div class="status-indicator" id="global-status">
+        <span class="status-dot offline" id="global-dot"></span>
+        <span id="global-status-text">Conectando...</span>
+    </div>
+</header>
+
+<!-- Stats cards row -->
+<div class="grid">
+    <div class="card">
+        <div class="card-icon">🖥️</div>
+        <div class="card-label">Nodo</div>
+        <div class="card-value accent" id="node-name">—</div>
+        <div class="card-sub" id="node-id-display">ID: —</div>
+    </div>
+    <div class="card">
+        <div class="card-icon">📡</div>
+        <div class="card-label">IPFS Daemon</div>
+        <div class="card-value" id="ipfs-status-value">—</div>
+        <div class="card-sub" id="ipfs-agent">—</div>
+    </div>
+    <div class="card">
+        <div class="card-icon">🔗</div>
+        <div class="card-label">Peers P2P</div>
+        <div class="card-value" id="peer-count-value">0</div>
+        <div class="card-sub" id="peer-status">—
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-icon">📌</div>
+        <div class="card-label">Pins en IPFS</div>
+        <div class="card-value purple" id="pins-count">0</div>
+        <div class="card-sub" id="pins-breakdown">—</div>
+    </div>
+    <div class="card">
+        <div class="card-icon">🧬</div>
+        <div class="card-label">Vocabulario Global</div>
+        <div class="card-value green" id="vocab-size">—</div>
+        <div class="card-sub" id="checkpoint-info">—</div>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="section" style="padding:16px 24px;">
+    <div class="actions">
+        <button class="btn primary" onclick="syncToIPFS()" id="btn-sync">
+            📤 Sincronizar a IPFS
+        </button>
+        <button class="btn purple" onclick="publishToP2P()" id="btn-publish">
+            📡 Publicar en P2P
+        </button>
+        <button class="btn" onclick="refreshAll()">
+            🔄 Actualizar
+        </button>
+        <span style="font-size:0.8em;color:var(--text-dim);align-self:center;margin-left:auto;">
+            <span id="refresh-status">🟢 Auto</span> · cada <span id="refresh-interval">15</span>s
+        </span>
+    </div>
+</div>
+
+<!-- IPFS Section -->
+<div class="section">
+    <div class="section-header">
+        <h2>📦 IPFS — Sistema de Archivos Distribuido</h2>
+        <span class="badge" id="ipfs-badge">Verificando...</span>
+    </div>
+    <div class="detail-row">
+        <span class="label">Estado</span>
+        <span class="value" id="ipfs-status-detail">—</span>
+    </div>
+    <div class="detail-row">
+        <span class="label">Peer ID</span>
+        <span class="value" id="ipfs-peer-id">—</span>
+    </div>
+    <div class="detail-row">
+        <span class="label">Agente</span>
+        <span class="value" id="ipfs-agent-detail">—</span>
+    </div>
+    <div class="detail-row">
+        <span class="label">API URL</span>
+        <span class="value" id="ipfs-api-url">—</span>
+    </div>
+    <div class="detail-row" style="border-bottom: none;">
+        <span class="label">Checkpoint Global CID</span>
+        <span class="value" id="global-cid">—</span>
+    </div>
+</div>
+
+<!-- IPFS Pins Section -->
+<div class="section">
+    <div class="section-header">
+        <h2>📌 Datos Almacenados en IPFS</h2>
+        <span class="badge blue" id="total-pins-badge">0 pins</span>
+    </div>
+
+    <div class="mini-grid" style="margin-bottom:16px;">
+        <div class="mini-card">
+            <div class="mc-label">Checkpoints Globales</div>
+            <div class="mc-value green" id="pins-global">0</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">Checkpoints Usuario</div>
+            <div class="mc-value yellow" id="pins-user">0</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">Conversaciones</div>
+            <div class="mc-value accent" id="pins-conversations">0</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">Identidades Nodo</div>
+            <div class="mc-value purple" id="pins-identity">0</div>
+        </div>
+    </div>
+
+    <div id="pins-table-container">
+        <div class="empty-state" id="pins-empty">No hay datos almacenados en IPFS aún. Usa "Sincronizar a IPFS" para publicar.</div>
+        <div class="table-wrapper" id="pins-table-wrapper" style="display:none;">
+            <table>
+                <thead><tr><th>Tipo</th><th>CID</th><th>Referencia</th><th>Tamaño</th><th>Publicado</th></tr></thead>
+                <tbody id="pins-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- P2P Network Section -->
+<div class="section">
+    <div class="section-header">
+        <h2>🔗 Red P2P — Nodos Are</h2>
+        <span class="badge" id="p2p-badge">Verificando...</span>
+    </div>
+
+    <div class="mini-grid" style="margin-bottom:16px;">
+        <div class="mini-card">
+            <div class="mc-label">Mi Node ID</div>
+            <div class="mc-value accent" style="font-size:0.9em;font-family:monospace;" id="my-node-id">—</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">Host / Puerto</div>
+            <div class="mc-value" style="font-size:0.9em;font-family:monospace;" id="my-node-host">—</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">Registrado</div>
+            <div class="mc-value" id="my-registered">—</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">IPFS Disponible</div>
+            <div class="mc-value" id="my-ipfs-avail">—</div>
+        </div>
+    </div>
+
+    <div id="peers-container">
+        <div class="empty-state" id="peers-empty">No hay otros nodos Are conocidos en la red.</div>
+        <div class="table-wrapper" id="peers-table-wrapper" style="display:none;">
+            <table>
+                <thead><tr><th>Nombre</th><th>Node ID</th><th>Host</th><th>Puerto</th><th>Estado</th><th>Último Contacto</th></tr></thead>
+                <tbody id="peers-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Background Worker Section -->
+<div class="section">
+    <div class="section-header">
+        <h2>⏰ Background Worker — Tareas Periódicas</h2>
+        <span class="badge" id="worker-badge">Verificando...</span>
+    </div>
+
+    <div class="mini-grid" style="margin-bottom:16px;">
+        <div class="mini-card">
+            <div class="mc-label">📡 P2P Publish</div>
+            <div class="mc-value" style="font-size:0.85em;" id="worker-p2p-status">—</div>
+            <div style="font-size:0.7em;color:var(--text-dim);margin-top:3px;">cada <span id="worker-p2p-interval">6</span>h · <span id="worker-p2p-runs">0</span> ejecs</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">💓 Heartbeat</div>
+            <div class="mc-value" style="font-size:0.85em;" id="worker-heartbeat-status">—</div>
+            <div style="font-size:0.7em;color:var(--text-dim);margin-top:3px;">cada <span id="worker-hb-interval">30</span>min · <span id="worker-hb-runs">0</span> ejecs</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">📤 IPFS Sync</div>
+            <div class="mc-value" style="font-size:0.85em;" id="worker-sync-status">—</div>
+            <div style="font-size:0.7em;color:var(--text-dim);margin-top:3px;">cada <span id="worker-sync-interval">1</span>h · <span id="worker-sync-runs">0</span> ejecs</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">⚡ Estado</div>
+            <div class="mc-value" style="font-size:1em;" id="worker-running">—</div>
+            <div style="font-size:0.7em;color:var(--text-dim);margin-top:3px;">última verificación: <span id="worker-check-time">—</span></div>
+        </div>
+    </div>
+
+    <!-- Detail rows for next scheduled runs -->
+    <div class="detail-row">
+        <span class="label">📡 Próximo P2P Publish</span>
+        <span class="value" id="worker-next-p2p">—</span>
+    </div>
+    <div class="detail-row">
+        <span class="label">💓 Próximo Heartbeat</span>
+        <span class="value" id="worker-next-hb">—</span>
+    </div>
+    <div class="detail-row" style="border-bottom: none;">
+        <span class="label">📤 Próximo IPFS Sync</span>
+        <span class="value" id="worker-next-sync">—</span>
+    </div>
+</div>
+
+<!-- Global Stats Section -->
+<div class="section">
+    <div class="section-header">
+        <h2>📊 Estadísticas Globales</h2>
+        <span class="badge blue" id="stats-badge">Cargando...</span>
+    </div>
+    <div class="mini-grid">
+        <div class="mini-card">
+            <div class="mc-label">Usuarios</div>
+            <div class="mc-value accent" id="stat-users">—</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">Conversaciones</div>
+            <div class="mc-value" id="stat-conversations">—</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">Mensajes</div>
+            <div class="mc-value green" id="stat-messages">—</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">Palabras Checkpoint</div>
+            <div class="mc-value yellow" id="stat-vocab">—</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">Tamaño Checkpoint</div>
+            <div class="mc-value" id="stat-size">—</div>
+        </div>
+        <div class="mini-card">
+            <div class="mc-label">Red FL</div>
+            <div class="mc-value purple" id="stat-fl">—</div>
+        </div>
+    </div>
+</div>
+
+<!-- Users List -->
+<div class="section">
+    <div class="section-header">
+        <h2>👤 Usuarios del Sistema</h2>
+        <span class="badge green" id="users-count-badge">0 usuarios</span>
+    </div>
+    <div id="users-container">
+        <div class="empty-state" id="users-empty">No hay usuarios registrados.</div>
+        <div class="table-wrapper" id="users-table-wrapper" style="display:none;">
+            <table>
+                <thead><tr><th>Short ID</th><th>Interacciones</th><th>Vocab</th><th>Registrado</th></tr></thead>
+                <tbody id="users-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<div class="timestamp">
+    <span id="last-updated">Esperando datos...</span> · 
+    <button onclick="toggleAutoRefresh()" id="auto-toggle">⏸ Pausar</button>
+</div>
+
+</div>
+
+<script>
+const API_BASE = window.location.origin;
+let autoRefreshTimer = null;
+let autoRefreshEnabled = true;
+
+function showFlash(message, type = 'info') {
+    const container = document.getElementById('flash-container');
+    const el = document.createElement('div');
+    el.className = `flash ${type}`;
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 5000);
+}
+
+function timeAgo(timestamp) {
+    if (!timestamp) return 'nunca';
+    const now = Date.now() / 1000;
+    const seconds = Math.floor(now - timestamp);
+    if (seconds < 10) return 'justo ahora';
+    if (seconds < 60) return `hace ${seconds}s`;
+    if (seconds < 3600) return `hace ${Math.floor(seconds / 60)}min`;
+    if (seconds < 86400) return `hace ${Math.floor(seconds / 3600)}h`;
+    return `hace ${Math.floor(seconds / 86400)}d`;
+}
+
+function formatDate(timestamp) {
+    if (!timestamp) return '—';
+    const d = new Date(timestamp * 1000);
+    return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+function formatBytes(bytes) {
+    if (!bytes || bytes === 0) return '—';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / 1048576).toFixed(1)} MB`;
+}
+
+function cidShort(cid) {
+    if (!cid) return '—';
+    return cid.length > 16 ? cid.slice(0, 8) + '⋯' + cid.slice(-4) : cid;
+}
+
+// ---- API calls ----
+
+async function fetchIPFSHealth() {
+    const resp = await fetch(`${API_BASE}/api/ipfs/health`);
+    return resp.json();
+}
+
+async function fetchP2PStatus() {
+    const resp = await fetch(`${API_BASE}/api/p2p/status`);
+    return resp.json();
+}
+
+async function fetchIPFSData() {
+    const resp = await fetch(`${API_BASE}/api/ipfs/data`);
+    return resp.json();
+}
+
+async function fetchP2PPeers() {
+    const resp = await fetch(`${API_BASE}/api/p2p/peers`);
+    return resp.json();
+}
+
+async function fetchGlobalStats() {
+    const resp = await fetch(`${API_BASE}/api/global/stats`);
+    return resp.json();
+}
+
+async function fetchFLStatus() {
+    const resp = await fetch(`${API_BASE}/api/global/federated/status`);
+    return resp.json();
+}
+
+async function fetchBackgroundStatus() {
+    const resp = await fetch(`${API_BASE}/api/background/status`);
+    return resp.json();
+}
+
+// ---- Render functions ----
+
+function updateGlobalStatus(healthy) {
+    const dot = document.getElementById('global-dot');
+    const text = document.getElementById('global-status-text');
+    const indicator = document.getElementById('global-status');
+    if (healthy) {
+        dot.className = 'status-dot online';
+        indicator.className = 'status-indicator online';
+        text.textContent = '🟢 Todos los sistemas operativos';
+    } else {
+        dot.className = 'status-dot offline';
+        indicator.className = 'status-indicator offline';
+        text.textContent = '🔴 Error de conexión';
+    }
+}
+
+function renderIPFSHealth(health) {
+    const statusVal = document.getElementById('ipfs-status-value');
+    const badge = document.getElementById('ipfs-badge');
+
+    if (health.healthy) {
+        statusVal.innerHTML = '<span class="green">✅ Conectado</span>';
+        badge.className = 'badge green';
+        badge.textContent = '✅ Conectado';
+    } else {
+        statusVal.innerHTML = '<span class="red">❌ Desconectado</span>';
+        badge.className = 'badge red';
+        badge.textContent = '❌ Desconectado';
+    }
+
+    document.getElementById('ipfs-status-detail').innerHTML = health.healthy
+        ? '<span class="green">✅ Operativo</span>'
+        : '<span class="red">❌ No disponible</span>';
+    document.getElementById('ipfs-peer-id').textContent = health.info?.peer_id || '—';
+    document.getElementById('ipfs-agent-detail').textContent = health.info?.agent || '—';
+    document.getElementById('ipfs-api-url').textContent = health.api_url || '—';
+}
+
+function renderP2PStatus(status) {
+    const nodeName = document.getElementById('node-name');
+    nodeName.textContent = status.node_name || '—';
+
+    document.getElementById('node-id-display').textContent = `ID: ${(status.node_id || '').slice(0, 12)}...`;
+    document.getElementById('my-node-id').textContent = (status.node_id || '').slice(0, 12) + '...';
+    document.getElementById('my-node-host').textContent = `${status.host || '?'}:${status.api_port || '?'}`;
+    document.getElementById('my-registered').innerHTML = status.registered
+        ? '<span class="green">✅ Registrado</span>'
+        : '<span class="red">❌ No registrado</span>';
+    document.getElementById('my-ipfs-avail').innerHTML = status.ipfs_available
+        ? '<span class="green">✅ Disponible</span>'
+        : '<span class="red">❌ No disponible</span>';
+
+    // Peer count card
+    const peerCount = status.active_peers || 0;
+    const peerCountEl = document.getElementById('peer-count-value');
+    peerCountEl.textContent = peerCount;
+    peerCountEl.className = 'card-value ' + (peerCount > 0 ? 'green' : '');
+    document.getElementById('peer-status').textContent = `${status.known_peers || 0} conocidos · ${status.active_peers || 0} activos`;
+
+    // Badge
+    const badge = document.getElementById('p2p-badge');
+    if (status.enabled) {
+        badge.className = 'badge green';
+        badge.textContent = `🟢 ${status.active_peers || 0} peers activos`;
+    } else {
+        badge.className = 'badge red';
+        badge.textContent = '🔴 Módulo no disponible';
+    }
+
+    // Update global status based on overall health
+    const allOk = status.ipfs_health && status.enabled;
+    updateGlobalStatus(allOk);
+}
+
+function renderIPFSData(data) {
+    document.getElementById('pins-count').textContent = data.total_pins || 0;
+    document.getElementById('pins-breakdown').textContent = `${data.total_pins || 0} objetos almacenados`;
+    document.getElementById('total-pins-badge').textContent = `${data.total_pins || 0} pins`;
+
+    // Mini cards
+    document.getElementById('pins-global').textContent = data.global_checkpoints?.length || 0;
+    document.getElementById('pins-user').textContent = data.user_checkpoints?.length || 0;
+    document.getElementById('pins-conversations').textContent = data.conversations?.length || 0;
+    document.getElementById('pins-identity').textContent = data.node_identities?.length || 0;
+
+    // Pin type icons
+    const typeIcons = {
+        'global_checkpoint': '🌍', 'user_checkpoint': '👤',
+        'conversation': '💬', 'node_identity': '🆔', 'peer_data': '🔗'
+    };
+
+    // Gather all pins from all categories
+    const allPins = [];
+    const catMap = {
+        'global_checkpoint': 'global_checkpoints',
+        'user_checkpoint': 'user_checkpoints',
+        'conversation': 'conversations',
+        'node_identity': 'node_identities',
+        'peer_data': 'peer_data'
+    };
+    const typeLabels = {
+        'global_checkpoint': 'Checkpoint Global',
+        'user_checkpoint': 'Checkpoint Usuario',
+        'conversation': 'Conversación',
+        'node_identity': 'Identidad Nodo',
+        'peer_data': 'Datos Peer'
+    };
+
+    // Reconstruct from data categories (they come pre-organized)
+    const categories = [
+        { key: 'global_checkpoints', label: 'Checkpoint Global' },
+        { key: 'user_checkpoints', label: 'Checkpoint Usuario' },
+        { key: 'conversations', label: 'Conversación' },
+        { key: 'node_identities', label: 'Identidad Nodo' },
+        { key: 'peer_data', label: 'Datos Peer' },
+    ];
+
+    const tableBody = document.getElementById('pins-table-body');
+    tableBody.innerHTML = '';
+
+    let totalItems = 0;
+    for (const cat of categories) {
+        const items = data[cat.key] || [];
+        for (const item of items) {
+            totalItems++;
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><span class="tag blue">${cat.label}</span></td>
+                <td><span class="cid-preview">${cidShort(item.cid)}</span></td>
+                <td style="font-size:0.85em;color:var(--text-dim);max-width:120px;overflow:hidden;text-overflow:ellipsis;">${item.reference ? item.reference.slice(0, 20) + '...' : '—'}</td>
+                <td>${formatBytes(item.size_bytes)}</td>
+                <td><span class="timestamp">${timeAgo(item.pinned_at)}</span></td>
+            `;
+            tableBody.appendChild(tr);
+        }
+    }
+
+    if (totalItems > 0) {
+        document.getElementById('pins-empty').style.display = 'none';
+        document.getElementById('pins-table-wrapper').style.display = 'block';
+    } else {
+        document.getElementById('pins-empty').style.display = 'block';
+        document.getElementById('pins-table-wrapper').style.display = 'none';
+    }
+}
+
+function renderPeers(status, peersData) {
+    const peers = peersData?.peers || [];
+    const tableBody = document.getElementById('peers-table-body');
+    tableBody.innerHTML = '';
+
+    if (peers.length === 0) {
+        document.getElementById('peers-empty').style.display = 'block';
+        document.getElementById('peers-table-wrapper').style.display = 'none';
+        return;
+    }
+
+    document.getElementById('peers-empty').style.display = 'none';
+    document.getElementById('peers-table-wrapper').style.display = 'block';
+
+    for (const peer of peers) {
+        const tr = document.createElement('tr');
+        const isActive = peer.is_active;
+        tr.innerHTML = `
+            <td><span class="peer-name">${peer.name || 'unknown'}</span></td>
+            <td style="font-family:monospace;font-size:0.85em;color:var(--text-dim)">${peer.node_id || '—'}</td>
+            <td style="font-family:monospace;">${peer.host || '?'}</td>
+            <td>${peer.api_port || 80}</td>
+            <td>${isActive
+                ? '<span class="tag green">🟢 Activo</span>'
+                : '<span class="tag yellow">⏸ Inactivo</span>'
+            }</td>
+            <td><span class="timestamp">${timeAgo(peer.last_seen)}</span></td>
+        `;
+        tableBody.appendChild(tr);
+    }
+}
+
+function renderGlobalStats(stats) {
+    const cp = stats.checkpoint || {};
+    const app = stats.application || {};
+    const ipfs = stats.ipfs || {};
+
+    document.getElementById('vocab-size').textContent = cp.vocab_size || 0;
+    document.getElementById('checkpoint-info').textContent = `${cp.vocab_size || 0} palabras · ${cp.file_size_kb || 0} KB`;
+    document.getElementById('global-cid').textContent = ipfs.cid ? cidShort(ipfs.cid) : '—';
+    document.getElementById('global-cid').className = ipfs.cid ? 'value accent' : 'value';
+
+    document.getElementById('stat-users').textContent = app.total_users || 0;
+    document.getElementById('stat-conversations').textContent = app.total_conversations || 0;
+    document.getElementById('stat-messages').textContent = app.total_messages || 0;
+    document.getElementById('stat-vocab').textContent = cp.vocab_size || 0;
+    document.getElementById('stat-size').textContent = cp.file_size_kb ? `${cp.file_size_kb} KB` : '—';
+
+    document.getElementById('stats-badge').textContent = `📊 ${app.total_users || 0} usuarios`;
+
+    // Users table
+    const users = stats.users || [];
+    document.getElementById('users-count-badge').textContent = `${users.length} usuarios`;
+    const usersBody = document.getElementById('users-table-body');
+    usersBody.innerHTML = '';
+
+    if (users.length > 0) {
+        document.getElementById('users-empty').style.display = 'none';
+        document.getElementById('users-table-wrapper').style.display = 'block';
+        for (const u of users) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td style="color:var(--accent);font-family:monospace;">#${u.short_id}</td>
+                <td>${u.total_interactions}</td>
+                <td>${u.vocab_size}</td>
+                <td><span class="timestamp">${formatDate(u.created_at)}</span></td>
+            `;
+            usersBody.appendChild(tr);
+        }
+    } else {
+        document.getElementById('users-empty').style.display = 'block';
+        document.getElementById('users-table-wrapper').style.display = 'none';
+    }
+}
+
+async function renderFLStatus() {
+    try {
+        const fl = await fetchFLStatus();
+        document.getElementById('stat-fl').textContent = `Ronda ${fl.current_round || 0}`;
+    } catch {
+        document.getElementById('stat-fl').textContent = '—';
+    }
+}
+
+function timeUntilNext(lastRun, intervalSeconds) {
+    if (!lastRun || lastRun === 0) return 'esperando primera ejecución';
+    const now = Date.now() / 1000;
+    const elapsed = now - lastRun;
+    const remaining = intervalSeconds - elapsed;
+    if (remaining <= 0) return 'ya';
+    if (remaining < 60) return `en ${Math.round(remaining)}s`;
+    if (remaining < 3600) return `en ${Math.round(remaining / 60)}min`;
+    return `en ${(remaining / 3600).toFixed(1)}h`;
+}
+
+function renderBackgroundStatus(bg) {
+    const badge = document.getElementById('worker-badge');
+    if (bg.running) {
+        badge.className = 'badge green';
+        badge.textContent = '🟢 Activo';
+    } else {
+        badge.className = 'badge red';
+        badge.textContent = '🔴 Detenido';
+    }
+
+    document.getElementById('worker-running').innerHTML = bg.running
+        ? '<span class="green">✅ Activo</span>'
+        : '<span class="red">❌ Detenido</span>';
+
+    // P2P Publish
+    const p2p = bg.p2p_publish || {};
+    document.getElementById('worker-p2p-interval').textContent = p2p.interval_hours || 6;
+    document.getElementById('worker-p2p-runs').textContent = p2p.total_runs || 0;
+    const p2pLast = p2p.last_run || 0;
+    document.getElementById('worker-p2p-status').textContent = p2pLast ? `✅ ${timeAgo(p2pLast)}` : '⏳ Pendiente';
+    document.getElementById('worker-next-p2p').textContent = timeUntilNext(p2pLast, (p2p.interval_hours || 6) * 3600);
+
+    // Heartbeat
+    const hb = bg.heartbeat || {};
+    document.getElementById('worker-hb-interval').textContent = hb.interval_minutes || 30;
+    document.getElementById('worker-hb-runs').textContent = hb.total_runs || 0;
+    const hbLast = hb.last_run || 0;
+    document.getElementById('worker-heartbeat-status').textContent = hbLast ? `✅ ${timeAgo(hbLast)}` : '⏳ Pendiente';
+    document.getElementById('worker-next-hb').textContent = timeUntilNext(hbLast, (hb.interval_minutes || 30) * 60);
+
+    // IPFS Sync
+    const sync = bg.ipfs_sync || {};
+    document.getElementById('worker-sync-interval').textContent = sync.interval_hours || 1;
+    document.getElementById('worker-sync-runs').textContent = sync.total_runs || 0;
+    const syncLast = sync.last_run || 0;
+    document.getElementById('worker-sync-status').textContent = syncLast ? `✅ ${timeAgo(syncLast)}` : '⏳ Pendiente';
+    document.getElementById('worker-next-sync').textContent = timeUntilNext(syncLast, (sync.interval_hours || 1) * 3600);
+
+    document.getElementById('worker-check-time').textContent = new Date().toLocaleTimeString('es-ES');
+}
+
+// ---- Main refresh ----
+
+async function refreshAll() {
+    const btn = document.querySelector('.btn:not(.primary):not(.purple)');
+    if (btn) btn.textContent = '⏳ Cargando...';
+
+    try {
+        const [health, p2p, ipfsData, peers, stats, bg] = await Promise.all([
+            fetchIPFSHealth().catch(() => ({ healthy: false, info: {}, api_url: '—' })),
+            fetchP2PStatus().catch(() => ({ enabled: false, node_name: '—', node_id: '—', host: '?', api_port: 0, registered: false, ipfs_available: false, known_peers: 0, active_peers: 0, ipfs_health: false })),
+            fetchIPFSData().catch(() => ({ total_pins: 0, global_checkpoints: [], user_checkpoints: [], conversations: [], node_identities: [], peer_data: [], ipfs_healthy: false })),
+            fetchP2PPeers().catch(() => ({ peers: [], dht_discovered: 0, total_peers: 0 })),
+            fetchGlobalStats().catch(() => ({ checkpoint: { vocab_size: 0, file_size_kb: 0 }, application: { total_users: 0, total_conversations: 0, total_messages: 0 }, ipfs: { cid: null }, users: [] })),
+            fetchBackgroundStatus().catch(() => ({ running: false, p2p_publish: {}, heartbeat: {}, ipfs_sync: {} })),
+        ]);
+
+        renderIPFSHealth(health);
+        renderP2PStatus(p2p);
+        renderIPFSData(ipfsData);
+        renderPeers(p2p, peers);
+        renderGlobalStats(stats);
+        renderFLStatus();
+        renderBackgroundStatus(bg);
+
+        document.getElementById('last-updated').textContent = `Última actualización: ${new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+        showFlash('Datos actualizados', 'info');
+    } catch (err) {
+        updateGlobalStatus(false);
+        showFlash(`Error de conexión: ${err.message}`, 'error');
+    } finally {
+        if (btn) btn.textContent = '🔄 Actualizar';
+    }
+}
+
+// ---- Actions ----
+
+async function syncToIPFS() {
+    const btn = document.getElementById('btn-sync');
+    btn.disabled = true;
+    btn.textContent = '⏳ Sincronizando...';
+    try {
+        const resp = await fetch(`${API_BASE}/api/ipfs/sync`, { method: 'POST' });
+        const data = await resp.json();
+        if (data.status === 'synced') {
+            showFlash('✅ Datos sincronizados a IPFS exitosamente', 'success');
+        } else {
+            showFlash(`⚠️ ${data.message || 'Error de sincronización'}`, 'error');
+        }
+        await refreshAll();
+    } catch (err) {
+        showFlash(`❌ Error: ${err.message}`, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '📤 Sincronizar a IPFS';
+    }
+}
+
+async function publishToP2P() {
+    const btn = document.getElementById('btn-publish');
+    btn.disabled = true;
+    btn.textContent = '⏳ Publicando...';
+    try {
+        const resp = await fetch(`${API_BASE}/api/p2p/publish`, { method: 'POST' });
+        const data = await resp.json();
+        if (data.published) {
+            showFlash(`✅ Nodo publicado en IPFS · CID: ${cidShort(data.cid)}`, 'success');
+        } else {
+            showFlash(`⚠️ ${data.message || 'No se pudo publicar'}`, 'info');
+        }
+        await refreshAll();
+    } catch (err) {
+        showFlash(`❌ Error: ${err.message}`, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '📡 Publicar en P2P';
+    }
+}
+
+// ---- Auto refresh ----
+
+function toggleAutoRefresh() {
+    autoRefreshEnabled = !autoRefreshEnabled;
+    const toggle = document.getElementById('auto-toggle');
+    const status = document.getElementById('refresh-status');
+    if (autoRefreshEnabled) {
+        toggle.textContent = '⏸ Pausar';
+        status.textContent = '🟢 Auto';
+        startAutoRefresh();
+    } else {
+        toggle.textContent = '▶ Reanudar';
+        status.textContent = '⏸ Pausado';
+        stopAutoRefresh();
+    }
+}
+
+function startAutoRefresh() {
+    stopAutoRefresh();
+    autoRefreshTimer = setInterval(refreshAll, 15000);
+}
+
+function stopAutoRefresh() {
+    if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+    }
+}
+
+// ---- Init ----
+
+refreshAll();
+startAutoRefresh();
+</script>
+
+</body>
+</html>

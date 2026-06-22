@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Are — Technical Whitepaper v0.5.0</title>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+mermaid.initialize({
+    startOnLoad: true,
+    theme: 'base',
+    themeVariables: {
+        background: '#0d1117',
+        primaryColor: '#1f2937',
+        primaryTextColor: '#e6edf3',
+        primaryBorderColor: '#30363d',
+        lineColor: '#58a6ff',
+        secondaryColor: '#161b22',
+        tertiaryColor: '#0d1117',
+        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontSize: '14px',
+    },
+    sequence: {
+        showSequenceNumbers: false,
+        actorFontSize: 14,
+        actorFontFamily: 'system-ui',
+        noteFontSize: 13,
+    },
+    flowchart: {
+        htmlLabels: true,
+        curve: 'basis',
+        padding: 12,
+    },
+});
+</script>
+<style>
+:root {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-hover: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d29922;
+    --accent4: #f78166;
+    --heading: #f0f6fc;
+    --code-bg: #1c2128;
+    --max-width: 1000px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+}
+.container { max-width: var(--max-width); margin: 0 auto; padding: 0 24px; }
+
+/* ── Header ── */
+header {
+    border-bottom: 1px solid var(--border);
+    padding: 40px 0 32px;
+    margin-bottom: 40px;
+}
+header h1 {
+    font-size: 2.4em;
+    font-weight: 700;
+    color: var(--heading);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+header .version {
+    color: var(--accent);
+    font-size: 0.9em;
+    font-weight: 500;
+    margin-top: 8px;
+}
+header .subtitle {
+    color: var(--text-dim);
+    font-size: 1.1em;
+    margin-top: 12px;
+    font-style: italic;
+    border-left: 3px solid var(--accent);
+    padding-left: 16px;
+}
+
+/* ── TOC ── */
+.toc {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 32px;
+    margin-bottom: 48px;
+}
+.toc h2 {
+    font-size: 1.1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 16px;
+}
+.toc ol {
+    columns: 2;
+    column-gap: 40px;
+    list-style: none;
+    counter-reset: toc-counter;
+}
+.toc li {
+    counter-increment: toc-counter;
+    margin-bottom: 6px;
+    break-inside: avoid;
+}
+.toc li::before {
+    content: counter(toc-counter) ".";
+    color: var(--accent);
+    font-weight: 600;
+    margin-right: 8px;
+    font-size: 0.85em;
+}
+.toc a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.95em;
+    transition: color 0.15s;
+}
+.toc a:hover { color: var(--accent); }
+
+/* ── Sections ── */
+section {
+    margin-bottom: 56px;
+    scroll-margin-top: 24px;
+}
+section h2 {
+    font-size: 1.6em;
+    font-weight: 700;
+    color: var(--heading);
+    margin-bottom: 20px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+section h2 .section-num {
+    color: var(--accent);
+    font-size: 0.7em;
+    background: rgba(88,166,255,0.1);
+    padding: 2px 10px;
+    border-radius: 6px;
+}
+section h3 {
+    font-size: 1.2em;
+    font-weight: 600;
+    color: var(--heading);
+    margin: 28px 0 12px;
+}
+section h4 {
+    font-size: 1.05em;
+    font-weight: 600;
+    color: var(--text);
+    margin: 20px 0 8px;
+}
+section p { margin-bottom: 14px; }
+section ul, section ol {
+    margin-bottom: 14px;
+    padding-left: 24px;
+}
+section li { margin-bottom: 6px; }
+section strong { color: var(--heading); }
+
+/* ── Mermaid ── */
+.mermaid-wrapper {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin: 24px 0;
+    overflow-x: auto;
+}
+.mermaid-wrapper .mermaid {
+    display: flex;
+    justify-content: center;
+}
+
+/* ── Tables ── */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 16px 0 24px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+}
+th, td {
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+}
+th {
+    background: var(--bg-card);
+    color: var(--text-dim);
+    font-weight: 600;
+    font-size: 0.9em;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+tr:last-child td { border-bottom: none; }
+td { font-size: 0.95em; }
+
+/* ── Code blocks ── */
+pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    overflow-x: auto;
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.85em;
+    line-height: 1.5;
+    color: var(--text);
+}
+code {
+    font-family: 'Consolas', 'Monaco', monospace;
+    font-size: 0.88em;
+    background: rgba(88,166,255,0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--accent);
+}
+pre code {
+    background: none;
+    padding: 0;
+    color: var(--text);
+}
+
+/* ── Cards / Highlights ── */
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 16px 0;
+}
+.card.green { border-left: 3px solid var(--accent2); }
+.card.yellow { border-left: 3px solid var(--accent3); }
+.card.red { border-left: 3px solid var(--accent4); }
+.card.blue { border-left: 3px solid var(--accent); }
+
+/* ── Changelog ── */
+.changelog-entry {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+}
+.changelog-entry .version-tag {
+    display: inline-block;
+    background: rgba(88,166,255,0.15);
+    color: var(--accent);
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 0.85em;
+    margin-right: 8px;
+}
+.changelog-entry .date {
+    color: var(--text-dim);
+    font-size: 0.85em;
+}
+
+/* ── Footer ── */
+footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    margin-top: 48px;
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.9em;
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    header h1 { font-size: 1.6em; }
+    .toc ol { columns: 1; }
+    section h2 { font-size: 1.3em; }
+    .container { padding: 0 16px; }
+}
+
+/* ── Blockquote ── */
+blockquote {
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    margin: 16px 0;
+    background: var(--bg-card);
+    border-radius: 0 8px 8px 0;
+    color: var(--text-dim);
+    font-style: italic;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- ═══ HEADER ═══ -->
+<header>
+    <h1>Are — Red Neuronal Recurrente<br>que Aprende desde Cero</h1>
+    <div class="version">Technical Whitepaper v0.5.0</div>
+    <div class="subtitle">"Cada usuario crea un Are bebé que aprende desde cero. Cada interacción es una lección. Cada palabra nueva se convierte en conocimiento de nacimiento para todos los Ares futuros."</div>
+</header>
+
+<!-- ═══ TOC ═══ -->
+<nav class="toc">
+    <h2>Contenido</h2>
+    <ol>
+        <li><a href="#s1">Introducción</a></li>
+        <li><a href="#s2">Arquitectura del Modelo: BebeRNN</a></li>
+        <li><a href="#s3">Sistema de Identidad: Frase Semilla</a></li>
+        <li><a href="#s4">Ciclo de Vida de un Are</a></li>
+        <li><a href="#s5">Sistema de Checkpoint Hereditario</a></li>
+        <li><a href="#s6">Aprendizaje Federado (FL)</a></li>
+        <li><a href="#s7">Red P2P e IPFS</a></li>
+        <li><a href="#s8">Background Worker</a></li>
+        <li><a href="#s9">Dashboard Descentralizado</a></li>
+        <li><a href="#s10">Conocimiento Base (BASE_PHRASES)</a></li>
+        <li><a href="#s11">Diagrama de Arquitectura</a></li>
+        <li><a href="#s12">API REST</a></li>
+        <li><a href="#s13">Persistencia y Almacenamiento</a></li>
+        <li><a href="#s14">Generación de Respuestas</a></li>
+        <li><a href="#s15">Métricas y Seguimiento</a></li>
+        <li><a href="#s16">Limitaciones y Trabajo Futuro</a></li>
+        <li><a href="#s17">Referencias</a></li>
+        <li><a href="#apendice-a">Apéndice A: BASE_PHRASES</a></li>
+        <li><a href="#apendice-b">Apéndice B: Wordlist</a></li>
+        <li><a href="#changelog">Changelog</a></li>
+    </ol>
+</nav>
+
+<!-- ═══ SECTION 1: INTRODUCCIÓN ═══ -->
+<section id="s1">
+<h2><span class="section-num">01</span> Introducción</h2>
+<p>Los modelos de lenguaje modernos (GPT, LLaMA, Claude) son entrenados con cantidades masivas de datos y luego congelados. Are adopta un enfoque radicalmente distinto:</p>
+<ul>
+    <li><strong>Nace sin conocimiento</strong> — Cada instancia de Are comienza con pesos aleatorios</li>
+    <li><strong>Aprende de cada interacción</strong> — Cada mensaje se usa como dato de entrenamiento</li>
+    <li><strong>Es pequeño por diseño</strong> — ~50K parámetros (vs miles de millones)</li>
+    <li><strong>Entrena en CPU en tiempo real</strong> — &lt;500ms por oración</li>
+    <li><strong>Tiene personalidad única</strong> — Determinada por una frase semilla (BIP39-style)</li>
+</ul>
+<p>Este diseño permite una experiencia íntima donde el usuario literalmente <em>enseña</em> a su AI a hablar, en lugar de interactuar con un modelo pre-entrenado.</p>
+
+<div class="mermaid-wrapper">
+<div class="mermaid">
+flowchart LR
+    U[Usuario enseña] --> T[train_on_text]
+    T --> M[BebeRNN ~50K params]
+    M --> G[Genera respuesta]
+    G --> U
+    style U fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style T fill:#1f2937,stroke:#3fb950,color:#e6edf3
+    style M fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style G fill:#1f2937,stroke:#f78166,color:#e6edf3
+</div>
+</div>
+</section>
+
+<!-- ═══ SECTION 2: BEBERNN ═══ -->
+<section id="s2">
+<h2><span class="section-num">02</span> Arquitectura del Modelo: BebeRNN</h2>
+
+<h3>2.1 Descripción General</h3>
+<p><code>BebeRNN</code> es una red neuronal recurrente basada en GRU (Gated Recurrent Unit), implementada en PyTorch. Está diseñada para ser lo más pequeña posible mientras mantiene la capacidad de aprender secuencias de texto.</p>
+
+<h3>2.2 Especificaciones Técnicas</h3>
+<table>
+    <tr><th>Componente</th><th>Dimensión</th><th>Descripción</th></tr>
+    <tr><td><strong>Embedding</strong></td><td>vocab → 32</td><td>Capa de incorporación de palabras</td></tr>
+    <tr><td><strong>GRU</strong></td><td>32 → 128</td><td>1 capa recurrente con activación tanh</td></tr>
+    <tr><td><strong>LayerNorm</strong></td><td>128</td><td>Normalización para estabilidad</td></tr>
+    <tr><td><strong>Output</strong></td><td>128 → vocab</td><td>Proyección lineal a vocabulario</td></tr>
+    <tr><td><strong>Total params</strong></td><td>~50K</td><td>Para vocab=500, hidden=128</td></tr>
+</table>
+
+<div class="mermaid-wrapper">
+<div class="mermaid">
+flowchart LR
+    A["tokens<br/>(secuencia de IDs)"] --> B["Embedding<br/>vocab → 32"]
+    B --> C["GRU<br/>32 → 128"]
+    C --> D["LayerNorm<br/>128"]
+    D --> E["Linear<br/>128 → vocab"]
+    E --> F["logits<br/>(B, S, V)"]
+    style A fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style B fill:#1f2937,stroke:#3fb950,color:#e6edf3
+    style C fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style D fill:#1f2937,stroke:#f78166,color:#e6edf3
+    style E fill:#1f2937,stroke:#3fb950,color:#e6edf3
+    style F fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+</div>
+<div class="mermaid-fallback" style="display:none;text-align:center;color:var(--text-dim);padding:40px;font-style:italic;">
+    [Diagrama: Arquitectura BebeRNN — Embedding → GRU → LayerNorm → Linear]
+</div>
+</div>
+
+<script>
+// Show fallback if Mermaid doesn't render
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(function() {
+        document.querySelectorAll('.mermaid-wrapper').forEach(function(wrapper) {
+            var mermaidEl = wrapper.querySelector('.mermaid');
+            var fallback = wrapper.querySelector('.mermaid-fallback');
+            if (mermaidEl && fallback && !mermaidEl.querySelector('svg')) {
+                mermaidEl.style.display = 'none';
+                fallback.style.display = 'block';
+            }
+        });
+    }, 5000);
+});
+</script>
+
+<h3>2.3 Tokenización</h3>
+<p>Comienza con 4 tokens especiales:</p>
+<ul>
+    <li><code>&lt;PAD&gt;</code> (0) — padding</li>
+    <li><code>&lt;UNK&gt;</code> (1) — desconocido</li>
+    <li><code>&lt;BOS&gt;</code> (2) — inicio de oración</li>
+    <li><code>&lt;EOS&gt;</code> (3) — fin de oración</li>
+</ul>
+
+<h3>2.4 Crecimiento Dinámico</h3>
+<p>Cuando el modelo encuentra una palabra nueva, automáticamente expande sus capas. Nunca hay un tamaño máximo fijo — el modelo crece orgánicamente con su vocabulario.</p>
+
+<h3>2.5 Diagrama de Clases</h3>
+<p>Estructura completa de la clase <code>BebeRNN</code> con sus atributos, métodos y relaciones:</p>
+
+<div class="mermaid-wrapper">
+<div class="mermaid">
+classDiagram
+    class BebeRNN {
+        - vocab_size: int
+        - embed_dim: int
+        - hidden_dim: int
+        - embedding: Embedding
+        - gru: GRU
+        - layer_norm: LayerNorm
+        - output: Linear
+        - token_to_idx: dict
+        - idx_to_token: dict
+        - next_token_id: int
+        + forward(x, hidden) logits, hidden
+        + tokenize(text) list[int]
+        + detokenize(tokens) str
+        + generate(prompt, max_length, temperature, top_k, repetition_penalty) str
+        + train_on_text(text, epochs, lr) dict
+        + seed_base_knowledge(epochs)
+        + ensure_base_knowledge(epochs) bool
+        + reset_weights_from_seed(seed)
+        + vocabulary_size() int
+        + get_stats() dict
+        + save_checkpoint(path)
+        + load_checkpoint(path) BebeRNN
+        - _init_weights()
+        - _expand_vocab()
+    }
+
+    class BASE_PHRASES {
+        + list[str]
+        ~75 frases en español
+        8 categorías
+    }
+
+    class GlobalKnowledge {
+        + ensure_global_model()
+        + get_global_model() BebeRNN
+        + sync_user_vocab_to_global(user_model) int
+        + pull_global_vocab(user_model) int
+        + create_model_with_heritage(seed_int) BebeRNN
+        + get_global_stats_detailed() dict
+    }
+
+    BebeRNN --> GlobalKnowledge : hereda vocabulario
+    BebeRNN --> BASE_PHRASES : seed_base_knowledge()
+
+    note for BebeRNN "~50K parámetros\nGRU(128) • Embed(32)\nVocabulario dinámico"
+</div>
+</div>
+
+<div class="card blue">
+    <p><strong>📘 Leyenda:</strong></p>
+    <ul>
+        <li><code>+</code> = método público</li>
+        <li><code>-</code> = método/atributo privado</li>
+        <li><code>--></code> = dependencia / usa</li>
+    </ul>
+    <p style="margin-top:8px;">Los métodos marcados con <code>+</code> son llamados desde la API o desde otros módulos. Los marcados con <code>-</code> son internos (como <code>_init_weights</code> y <code>_expand_vocab</code>).</p>
+</div>
+
+</section>
+
+<!-- ═══ SECTION 3: SEED PHRASE ═══ -->
+<section id="s3">
+<h2><span class="section-num">03</span> Sistema de Identidad: Frase Semilla</h2>
+
+<h3>3.1 Concepto</h3>
+<p>Cada Are tiene una identidad única determinada por una <strong>frase semilla</strong> (seed phrase), inspirada en el sistema BIP39 de billeteras cryptocurrency. La frase semilla es una secuencia de 6 o 12 palabras en español de un wordlist de 822 palabras.</p>
+
+<div class="mermaid-wrapper">
+<div class="mermaid">
+flowchart TD
+    A["Frase semilla<br/><em>'mariposa azul montaña...'</em>"] --> B["SHA-256<br/>hash"]
+    B --> C["Seed integer<br/>8 bytes"]
+    C --> D["torch.manual_seed()<br/>inicialización determinística"]
+    D --> E["🎭 Personalidad Única<br/>cada frase → un Are diferente"]
+    style A fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style B fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style C fill:#1f2937,stroke:#f78166,color:#e6edf3
+    style D fill:#1f2937,stroke:#3fb950,color:#e6edf3
+    style E fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+</div>
+</div>
+
+<h3>3.2 Propiedades</h3>
+<ul>
+    <li><strong>Determinístico</strong> — Misma frase → mismo seed → misma personalidad</li>
+    <li><strong>Irreversible</strong> — Dado el seed, no se puede recuperar la frase</li>
+    <li><strong>Uniforme</strong> — Diferentes frases producen inicializaciones distintas</li>
+    <li><strong>Colisión-resistant</strong> — SHA-256 garantiza unicidad</li>
+</ul>
+</section>
+
+<!-- ═══ SECTION 4: CICLO DE VIDA ═══ -->
+<section id="s4">
+<h2><span class="section-num">04</span> Ciclo de Vida de un Are</h2>
+
+<h3>4.1 Nacimiento</h3>
+<div class="mermaid-wrapper">
+<div class="mermaid">
+flowchart TD
+    A["Frase semilla"] --> B["phrase_to_seed()"]
+    B --> C["seed_int"]
+    C --> D["reset_weights_from_seed()<br/>🎭 Personalidad única"]
+    D --> E["Heredar vocabulario global<br/>🌍 Conocimiento comunitario"]
+    E --> F["seed_base_knowledge(5)<br/>🧠 Aprende a hablar"]
+    F --> G["💾 Checkpoint guardado"]
+    style A fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style B fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style C fill:#1f2937,stroke:#f78166,color:#e6edf3
+    style D fill:#1f2937,stroke:#3fb950,color:#e6edf3
+    style E fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style F fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style G fill:#1f2937,stroke:#3fb950,color:#e6edf3
+</div>
+</div>
+
+<p><strong>Tres fuentes de identidad:</strong></p>
+<table>
+    <tr><th>Fuente</th><th>Rol</th></tr>
+    <tr><td><strong>Seed</strong></td><td>Personalidad única — pesos aleatorios determinísticos</td></tr>
+    <tr><td><strong>Checkpoint global</strong></td><td>Vocabulario acumulado de toda la comunidad</td></tr>
+    <tr><td><strong>BASE_PHRASES</strong></td><td>Capacidad de formar oraciones básicas</td></tr>
+</table>
+
+<h3>4.2 Aprendizaje</h3>
+<p>Cada mensaje = 3 epochs de entrenamiento con <code>AdamW (lr=0.01)</code>. El modelo aprende a predecir la siguiente palabra dado el contexto.</p>
+
+<h3>4.3 Generación</h3>
+<table>
+    <tr><th>Técnica</th><th>Valor</th><th>Propósito</th></tr>
+    <tr><td>Penalización progresiva</td><td>/1.2 → /1.35 → /1.50</td><td>Evita loops sin bloquear reuso natural</td></tr>
+    <tr><td>Top-k sampling</td><td>35</td><td>Solo los top 35 tokens más probables</td></tr>
+    <tr><td>Temperatura dinámica</td><td>0.9 (ajustable)</td><td>Más creatividad con vocabularios pequeños</td></tr>
+    <tr><td>Mínimo EOS</td><td>10 tokens</td><td>Fuerza respuestas mínimas antes de terminar</td></tr>
+    <tr><td>Bloqueo UNK</td><td>idx=1 → -inf</td><td>Nunca genera tokens desconocidos</td></tr>
+</table>
+
+<h3>4.4 Mapa de Estados del Are</h3>
+<p>Cada Are atraviesa un ciclo de vida desde su creación hasta su madurez, pasando por etapas de aprendizaje y evolución. Este diagrama muestra los estados, transiciones y métricas clave de cada etapa:</p>
+
+<div class="mermaid-wrapper">
+<div class="mermaid">
+stateDiagram-v2
+    [*] --> 🍼RecienNacido
+
+    state 🍼RecienNacido {
+        [*] --> PesosAleatorios
+        PesosAleatorios --> SeedBaseKnowledge: seed_base_knowledge(5)
+        SeedBaseKnowledge --> ConBasePhrases: hereda BASE_PHRASES
+        ConBasePhrases --> VocabularioGlobal: create_model_with_heritage()
+        VocabularioGlobal --> [*]
+    }
+
+    🍼RecienNacido --> 👶Bebe
+
+    state 👶Bebe {
+        vocab_size: 20-50 palabras
+        interacciones: 0-20
+        coherencia: baja
+    }
+
+    👶Bebe --> 🧒Nino: +20 interacciones
+    🧒Nino --> 🧑Adolescente: +100 interacciones
+    🧑Adolescente --> 🧠Maduro: +500 interacciones
+
+    🧠Maduro --> 🌍ContribuyeAGlobal: palabras nuevas
+    🌍ContribuyeAGlobal --> 🧠Maduro: sincronizado
+
+    note right of 👶Bebe: Vocab: 20-50 palabras\nInteracciones: 0-20\nCoherencia: baja
+    note right of 🧒Nino: Vocab: 50-100 palabras\nInteracciones: 20-100\nCoherencia: media-baja
+    note right of 🧑Adolescente: Vocab: 100-200 palabras\nInteracciones: 100-500\nCoherencia: media
+    note right of 🧠Maduro: Vocab: 200+ palabras\nInteracciones: 500+\nCoherencia: alta
+    note left of 🌍ContribuyeAGlobal: Sincroniza palabras\nal checkpoint global
+</div>
+</div>
+
+<div class="card green">
+    <p><strong>💡 Estimaciones de coherencia:</strong></p>
+    <ul>
+        <li><strong>Bebé (0-20 interacciones):</strong> Combina frases de BASE_PHRASES, respuestas cortas y predecibles</li>
+        <li><strong>Niño (20-100 interacciones):</strong> Empieza a formar oraciones originales, mezcla vocabulario aprendido</li>
+        <li><strong>Adolescente (100-500 interacciones):</strong> Mayor fluidez, respuestas más coherentes y contextuales</li>
+        <li><strong>Maduro (500+ interacciones):</strong> Capacidad de mantener conversaciones con sentido, vocabulario amplio</li>
+    </ul>
+</div>
+
+</section>
+
+<!-- ═══ SECTION 5: CHECKPOINT HEREDITARIO ═══ -->
+<section id="s5">
+<h2><span class="section-num">05</span> Sistema de Checkpoint Hereditario</h2>
+
+<h3>5.1 El Problema</h3>
+<div class="card red">
+    <p><strong>Antes:</strong> Cada usuario empezaba desde cero. Si el Usuario A enseñaba "computadora" a su Are, el Usuario B no sabía esa palabra al crear el suyo.</p>
+</div>
+
+<h3>5.2 La Solución</h3>
+<div class="card green">
+    <p><strong>Ahora:</strong> Un checkpoint global acumula el vocabulario de todos los usuarios. Cada nuevo Are nace con todo el vocabulario de la comunidad.</p>
+</div>
+
+<div class="mermaid-wrapper">
+<div class="mermaid">
+flowchart TD
+    subgraph Global["🌍 Checkpoint Global"]
+        GK["backend/data/global/global_checkpoint.pt<br/>155+ palabras • 664 KB"]
+    end
+    subgraph Users["👥 Usuarios"]
+        U1["Usuario Actual<br/>#853b<br/>114 palabras"]
+        U2["Nuevo Usuario<br/>(bebé)<br/>155+ palabras"]
+    end
+    U1 -- "sincroniza nuevas palabras" --> Global
+    Global -- "hereda vocabulario" --> U2
+    U1 -- "jala palabras del global" --> Global
+    style Global fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style U1 fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style U2 fill:#1f2937,stroke:#3fb950,color:#e6edf3
+</div>
+</div>
+
+<h3>5.3 Flujo Completo</h3>
+<div class="mermaid-wrapper">
+<div class="mermaid">
+sequenceDiagram
+    participant U as 👤 Usuario
+    participant API as 🤖 API
+    participant M as 🧠 Modelo
+    participant G as 🌍 Global
+    participant DB as 💾 SQLite
+
+    Note over U,DB: Cada interacción
+    U->>API: POST /api/chat/send
+    API->>M: train_on_text()
+    M-->>API: {loss, accuracy}
+    API->>M: generate()
+    M-->>API: "hola como estas"
+    API->>DB: Guardar mensajes
+    API->>DB: Guardar checkpoint
+    API->>G: sync_user_vocab_to_global()
+    API-->>U: {response, stats}
+
+    Note over U,DB: Nueva creación de usuario
+    U->>API: POST /api/auth/create
+    API->>G: Cargar checkpoint global
+    G-->>API: Vocab: 155+ palabras
+    API->>M: reset_weights_from_seed()
+    API->>M: seed_base_knowledge(5)
+    API->>DB: Guardar checkpoint
+    API-->>U: {user_id, phrase, seed}
+</div>
+</div>
+
+<h3>5.4 Arquitectura de Tres Capas</h3>
+<div class="mermaid-wrapper">
+<div class="mermaid">
+flowchart TD
+    subgraph L1["🌐 Capa Global — Comunidad"]
+        A["Checkpoint global<br/>Vocabulario acumulado<br/>Todos contribuyen y heredan"]
+    end
+    subgraph L2["🎭 Capa de Personalidad — Seed"]
+        B["Pesos inicializados<br/>determinísticamente<br/>Misma frase → mismo Are"]
+    end
+    subgraph L3["🧠 Capa Base — Universal"]
+        C["BASE_PHRASES<br/>75 frases en español<br/>Saludos, colores, números..."]
+    end
+    L3 --> L2 --> L1
+    style L1 fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style L2 fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style L3 fill:#1f2937,stroke:#3fb950,color:#e6edf3
+</div>
+</div>
+
+<h3>5.5 Crecimiento Temporal</h3>
+<div class="mermaid-wrapper">
+<div class="mermaid">
+flowchart LR
+    T0["t₀<br/>154 palabras<br/>(BASE_PHRASES)"] --> T1["t₁<br/>+1 → 155<br/>'computadora'"]
+    T1 --> T2["t₂<br/>+1 → 156<br/>'pelota'"]
+    T2 --> T3["t₃<br/>+N → ...<br/>crecimiento<br/>acumulativo"]
+    style T0 fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style T1 fill:#1f2937,stroke:#3fb950,color:#e6edf3
+    style T2 fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style T3 fill:#1f2937,stroke:#f78166,color:#e6edf3
+</div>
+</div>
+
+<h3>5.6 Flujo Completo de Sincronización al Checkpoint Global</h3>
+
+<p>Este diagrama muestra el ciclo completo de sincronización — desde que un usuario enseña una palabra nueva hasta que un bebé Are futuro nace sabiéndola:</p>
+
+<div class="mermaid-wrapper">
+<div class="mermaid">
+sequenceDiagram
+    participant U as 👤 Usuario A
+    participant API as 🤖 API
+    participant M as 🧠 Modelo A
+    participant G as 🌍 Checkpoint Global
+    participant U2 as 👶 Usuario B (nuevo)
+
+    Note over U,U2: 🟢 FASE 1: Usuario A enseña una palabra nueva
+    U->>API: POST /api/chat/send<br/>{message: "me gusta la computadora"}
+    API->>M: 1. train_on_text("me gusta la computadora", epochs=3)
+    Note right of M: "computadora" es nueva<br/>→ se añade al vocabulario<br/>→ _expand_vocab()
+    M-->>API: {vocab_size: 115, loss: 0.52}
+
+    API->>M: 2. generate(prompt="me gusta")
+    M-->>API: "me gusta aprender cosas nuevas"
+
+    API->>API: 3. Guardar mensajes en SQLite
+    API->>API: 4. _save_model()<br/>checkpoint → disco
+
+    Note over API,G: 🟡 FASE 2: Sincronizar al checkpoint global
+    API->>G: 5. sync_user_vocab_to_global(model)
+    G->>G: 5a. Cargar checkpoint global<br/>desde disco
+    G->>G: 5b. Comparar vocabularios:<br/>Modelo A: "computadora" ✅<br/>Global: "computadora" ❌
+    G->>G: 5c. Añadir palabra nueva<br/>global_model.token_to_idx["computadora"]<br/>global_model._expand_vocab()<br/>global_model.train_on_text("computadora", 1 epoch)
+    G->>G: 5d. Guardar checkpoint global<br/>global_checkpoint.pt
+    G-->>API: +1 palabra sincronizada
+    API-->>U: {response: "me gusta aprender...",<br/>vocab_size: 115, sync: +1}
+
+    Note over U2,G: 🔵 FASE 3: Nuevo usuario hereda conocimiento
+    U2->>API: POST /api/auth/create<br/>{phrase: "luna sol estrella..."}
+    API->>G: 6. create_model_with_heritage(seed)
+    G-->>API: Vocabulario completo<br/>(incluye "computadora")
+    API->>API: 7. reset_weights_from_seed(seed)<br/>+ seed_base_knowledge(5)
+    API-->>U2: ✅ Bebé #abc123 creado<br/>Vocab: 156+ palabras<br/>(incluye "computadora")
+
+    Note over U,G: 🟣 FASE 4: Usuario existente jala vocabulario
+    rect rgb(30, 40, 60)
+        Note over U,API: Cuando Usuario A carga su modelo de nuevo:<br/>pull_global_vocab(model) → jala palabras<br/>que OTROS usuarios han enseñado
+    end
+</div>
+</div>
+
+<div class="card blue">
+    <p><strong>💡 Clave:</strong> La sincronización ocurre en 2 direcciones:</p>
+    <ul>
+        <li><strong>⬆️ Usuario → Global (sync_user_vocab_to_global):</strong> Después de cada chat, las palabras nuevas del usuario se añaden al checkpoint global</li>
+        <li><strong>⬇️ Global → Usuario (create_model_with_heritage / pull_global_vocab):</strong> Los nuevos usuarios heredan todo el vocabulario global al nacer; los existentes lo jalan al cargar su modelo</li>
+    </ul>
+</div>
+
+</section>
+
+<!-- ═══ SECTION 6: FEDERATED LEARNING ═══ -->
+<section id="s6">
+<h2><span class="section-num">06</span> Aprendizaje Federado (Federated Learning)</h2>
+
+<h3>6.1 Concepto</h3>
+<p>El <strong>Checkpoint Hereditario</strong> (sección 5) permite compartir vocabulario entre usuarios. Pero el vocabulario es solo la superficie — los <strong>pesos</strong> del modelo (cómo se conectan las palabras) también contienen conocimiento valioso.</p>
+<p><strong>Federated Learning (FL)</strong> lleva la colaboración un paso más allá: los usuarios no solo comparten palabras, sino también <strong>cómo han aprendido a usarlas</strong>, a través de diferencias de pesos (weight deltas).</p>
+
+<h3>6.2 ¿Por qué FL para Are?</h3>
+<table>
+    <tr><th>Sin FL (solo vocabulario)</th><th>Con FL (pesos compartidos)</th></tr>
+    <tr><td>El Usuario A enseña "computadora" → todos saben la palabra</td><td>El Usuario A enseña "computadora" → <strong>todos mejoran su uso</strong> de la palabra</td></tr>
+    <tr><td>Cada usuario debe aprender desde cero la gramática</td><td>El conocimiento gramatical se promedia entre todos</td></tr>
+    <tr><td>Los pesos son individuales y aislados</td><td>Los pesos globales mejoran con cada contribución</td></tr>
+</table>
+
+<h3>6.3 Algoritmo: FedAvg (Federated Averaging)</h3>
+<p>El algoritmo es sorprendentemente simple:</p>
+<pre><code>Para cada ronda de FL:
+  1. Usuarios entrenan localmente (como siempre)
+  2. Cada usuario computa: delta = pesos_usuario - pesos_globales
+  3. Usuario envía delta al servidor (no los datos crudos)
+  4. Servidor acumula todos los deltas de la ronda
+  5. Servidor promedia: delta_promedio = sum(deltas) / N
+  6. pesos_globales += delta_promedio
+  7. ¡Siguiente ronda!</code></pre>
+
+<table>
+    <tr><th>Propiedad</th><th>Valor</th></tr>
+    <tr><td><strong>Privacidad</strong></td><td>Solo se comparten pesos, NO los datos de entrenamiento</td></tr>
+    <tr><td><strong>Tamaño del delta</strong></td><td>~664 KB (~50K params)</td></tr>
+    <tr><td><strong>Frecuencia</strong></td><td>1 contribución por usuario por ronda</td></tr>
+    <tr><td><strong>Agregación</strong></td><td>Manual vía API o automática</td></tr>
+</table>
+
+<h3>6.4 Arquitectura FL</h3>
+
+<div class="mermaid-wrapper">
+<div class="mermaid">
+flowchart TD
+    subgraph Global["🌍 Global Model"]
+        GM["global_checkpoint.pt"]
+    end
+    Users["👥 Usuarios"]
+    Deltas["data/federated/round_X/"]
+    Agg["🔄 FedAvg<br/>delta_promedio = sum(deltas) / N<br/>global += delta_promedio"]
+    IPFS["📦 Publicar en IPFS"]
+
+    Users -- "1. Entrenan local" --> Users
+    Users -- "2. Computan delta" --> Deltas
+    Users -- "3. Envían δ" --> Deltas
+    Deltas --> Agg
+    Agg -- "4. Aplicar a global" --> Global
+    Agg -- "5. Round +1" --> Global
+    Agg -- "6. Publicar" --> IPFS
+
+    style Global fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style Users fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style Deltas fill:#1f2937,stroke:#f78166,color:#e6edf3
+    style Agg fill:#1f2937,stroke:#3fb950,color:#e6edf3
+    style IPFS fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+</div>
+</div>
+
+<h3>6.5 Flujo de Contribución</h3>
+
+<div class="mermaid-wrapper">
+<div class="mermaid">
+sequenceDiagram
+    participant U as 👤 Usuario
+    participant API as 🤖 API
+    participant M as 🧠 Modelo
+    participant G as 🌍 Global
+    participant FL as 📊 FL Deltas
+
+    U->>API: POST /api/chat/send
+    API->>M: 1. train_on_text(mensaje)
+    M-->>API: {loss, accuracy}
+    API->>G: 2. sync_user_vocab_to_global()
+    API->>M: 3. pull_global_vocab(model)
+    Note right of M: shapes coinciden
+    API->>M: 4. compute_weight_delta()
+    M-->>API: delta_path
+    API->>FL: 5. store_federated_delta()
+    FL-->>API: pendiente +1
+    API-->>U: {response, stats, fl_round}
+
+    Note over API,FL: 🔄 Luego: POST /api/global/federated/aggregate
+    API->>G: apply_aggregated_delta()
+    G->>G: delta_promedio = sum / N
+    G->>G: global_weights += delta_promedio
+    G->>G: save_checkpoint()
+    Note right of G: round 0 → 1
+</div>
+</div>
+
+<h3>6.6 Endpoints FL</h3>
+<table>
+    <tr><th>Ruta</th><th>Método</th><th>Descripción</th></tr>
+    <tr><td><code>/api/global/federated/status</code></td><td>GET</td><td>Round actual + deltas pendientes</td></tr>
+    <tr><td><code>/api/global/federated/contribute</code></td><td>POST</td><td>Enviar weight delta</td></tr>
+    <tr><td><code>/api/global/federated/aggregate</code></td><td>POST</td><td>Ejecutar FedAvg</td></tr>
+</table>
+
+<h3>6.7 Extensiones Futuras</h3>
+<ul>
+    <li><strong>Auto-agregación periódica</strong> — Agregar automáticamente al acumular N deltas o pasadas T horas</li>
+    <li><strong>Ponderación por calidad</strong> — Deltas con menor loss tienen mayor peso</li>
+    <li><strong>DP-SGD</strong> — Ruido gaussiano para privacidad diferencial</li>
+    <li><strong>Nodos externos</strong> — Dispositivos Edge que contribuyen sin compartir datos</li>
+</ul>
+</section>
+
+<!-- ═══ SECTION 7: P2P / IPFS ═══ -->
+<section id="s7">
+<h2><span class="section-num">07</span> Red P2P e IPFS — Infraestructura Descentralizada</h2>
+
+<h3>7.1 Concepto</h3>
+<p>Are utiliza <strong>IPFS (InterPlanetary File System)</strong> como capa de almacenamiento descentralizado y las capacidades <strong>P2P</strong> de la red IPFS para el descubrimiento de nodos. Esto permite que múltiples instancias de Are colaboren y compartan conocimiento sin depender de un servidor central.</p>
+
+<div class="mermaid-wrapper">
+<div class="mermaid">
+flowchart TD
+    subgraph Master["Nodo Maestro :80"]
+        M1["are-master<br/>checkpoint.pt<br/>194 palabras"]
+    end
+    subgraph Peer1["Nodo Peer :8081"]
+        P1["are-test-node<br/>checkpoint.pt<br/>0 → 194 palabras"]
+    end
+    subgraph Peer2["Nodo Peer :8082"]
+        P2["are-otro-nodo<br/>checkpoint.pt"]
+    end
+    subgraph DHT["IPFS DHT (Kademlia)"]
+        D1["Descubrimiento<br/>descentralizado"]
+    end
+    Master <-->|heartbeat| Peer1
+    Master <-->|sync| Peer1
+    Peer1 <-->|heartbeat| Peer2
+    Master <--> DHT
+    Peer1 <--> DHT
+    Peer2 <--> DHT
+    style Master fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style Peer1 fill:#1f2937,stroke:#3fb950,color:#e6edf3
+    style Peer2 fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style DHT fill:#1f2937,stroke:#f78166,color:#e6edf3
+</div>
+</div>
+
+<h3>7.2 Componentes</h3>
+<table>
+    <tr><th>Módulo</th><th>Archivo</th><th>Propósito</th></tr>
+    <tr><td><strong>P2P Discovery</strong></td><td><code>p2p_discovery.py</code></td><td>Registro entre pares, heartbeats, sync de checkpoint</td></tr>
+    <tr><td><strong>IPFS Knowledge</strong></td><td><code>ipfs_knowledge.py</code></td><td>Publicación/descarga del checkpoint global en IPFS</td></tr>
+    <tr><td><strong>IPFS Persistence</strong></td><td><code>ipfs_persistence.py</code></td><td>Backup de usuarios, conversaciones e identidad en IPFS</td></tr>
+</table>
+
+<h3>7.3 Descubrimiento de Pares (P2P Discovery)</h3>
+<p>El módulo <code>p2p_discovery</code> implementa un sistema de descubrimiento entre nodos Are sin servidor central:</p>
+<p><strong>Registro:</strong> Cada nodo se registra en otros nodos vía <code>POST /api/p2p/register</code> con intercambio bidireccional. Los peers se almacenan en SQLite local (<code>peers</code> table).</p>
+<p><strong>Publicación en DHT:</strong> El nodo publica su identidad en IPFS como JSON con host, puerto y capacidades. Se genera un CID que otros nodos pueden resolver, con publicación opcional en IPNS para actualizaciones mutables.</p>
+<p><strong>Heartbeats:</strong> Cada nodo envía heartbeats periódicos a sus peers conocidos. Si un peer no responde, se marca como inactivo.</p>
+
+<div class="mermaid-wrapper">
+<div class="mermaid">
+sequenceDiagram
+    participant N1 as 📡 Nodo A (master)
+    participant N2 as 📡 Nodo B (test)
+    participant IPFS as 🌐 IPFS DHT
+
+    Note over N1,IPFS: 🔵 Fase 1: Registro bidireccional
+    N2->>N1: POST /api/p2p/register
+    N1-->>N2: {status: "registered", our_node: {...}}
+    N1->>N2: POST /api/p2p/register (auto)
+    N2-->>N1: {status: "registered"}
+
+    Note over N1,IPFS: 🟢 Fase 2: Heartbeats periódicos
+    N1->>N2: POST /api/p2p/heartbeat (cada 30min)
+    N2-->>N1: {status: "alive"}
+    N2->>N1: POST /api/p2p/heartbeat (cada 5min)
+
+    Note over N1,IPFS: 🟡 Fase 3: Publicación en IPFS DHT
+    N1->>IPFS: publish_to_dht()
+    IPFS-->>N1: CID / IPNS name
+    N2->>IPFS: discover_peers_from_dht()
+    IPFS-->>N2: [Nodo A info]
+
+    Note over N1,IPFS: 🔴 Fase 4: Sync de checkpoint
+    N2->>N1: POST /api/p2p/sync-checkpoint
+    N1-->>N2: Checkpoint.pt (194 palabras)
+</div>
+</div>
+
+<h3>7.4 Sincronización de Checkpoint</h3>
+<p>Los nodos pueden compartir conocimiento sin servidor central. Estrategia de descarga:</p>
+<ol>
+    <li><strong>IPFS primero</strong> — si el peer reporta un CID, intenta <code>fetch_global_checkpoint(cid)</code></li>
+    <li><strong>HTTP fallback</strong> — descarga directa vía <code>GET /api/global/checkpoint</code></li>
+    <li><strong>Restaura backup</strong> — si todo falla, restaura el checkpoint local previo</li>
+</ol>
+
+<div class="card blue">
+    <p><strong>📦 Datos publicados en IPFS:</strong></p>
+    <ul>
+        <li><strong>Checkpoint global</strong> — en cada sync</li>
+        <li><strong>Checkpoints de usuario</strong> — después de cada chat</li>
+        <li><strong>Conversaciones</strong> — como JSON en IPFS</li>
+        <li><strong>Identidad del nodo</strong> — en startup</li>
+    </ul>
+</div>
+
+<h3>7.5 Despliegue Multi-Nodo</h3>
+<p>El <code>docker-compose.yml</code> soporta múltiples nodos Are en paralelo con volúmenes de datos aislados y configuraciones independientes de peer name, puerto e intervalos de tareas.</p>
+</section>
+
+<!-- ═══ SECTION 8: BACKGROUND WORKER ═══ -->
+<section id="s8">
+<h2><span class="section-num">08</span> Background Worker — Tareas Periódicas Automáticas</h2>
+
+<h3>8.1 Concepto</h3>
+<p>El background worker es un task asíncrono (asyncio) que arranca con la aplicación y ejecuta tareas periódicas en segundo plano para mantener el nodo activo en la red P2P y los datos sincronizados con IPFS.</p>
+
+<div class="mermaid-wrapper">
+<div class="mermaid">
+flowchart TD
+    BW["Background Worker<br/>(asyncio task)"]
+    BW -->|cada 60s| Check["Check loop"]
+    Check -->|¿tiempo de publicar?| P1["📡 P2P Publish<br/>cada 6h"]
+    Check -->|¿tiempo de heartbeat?| P2["💓 Heartbeat<br/>cada 30min"]
+    Check -->|¿tiempo de sync?| P3["📤 IPFS Sync<br/>cada 1h"]
+    P1 --> Sleep["sleep(60)"]
+    P2 --> Sleep
+    P3 --> Sleep
+    Sleep --> Check
+    style BW fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style Check fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style P1 fill:#1f2937,stroke:#3fb950,color:#e6edf3
+    style P2 fill:#1f2937,stroke:#f78166,color:#e6edf3
+    style P3 fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+</div>
+</div>
+
+<h3>8.2 Configuración</h3>
+<table>
+    <tr><th>Variable</th><th>Default</th><th>Descripción</th></tr>
+    <tr><td><code>P2P_PUBLISH_INTERVAL_HOURS</code></td><td>6</td><td>Publicar nodo en IPFS DHT</td></tr>
+    <tr><td><code>P2P_HEARTBEAT_INTERVAL_MINUTES</code></td><td>30</td><td>Heartbeat a peers conocidos</td></tr>
+    <tr><td><code>IPFS_SYNC_INTERVAL_HOURS</code></td><td>1</td><td>Sincronizar datos a IPFS</td></tr>
+</table>
+
+<h3>8.3 Tolerancia a Fallos</h3>
+<ul>
+    <li>Cada tarea tiene su propio try/except — si una falla, las otras continúan</li>
+    <li>El worker se recupera automáticamente de errores</li>
+    <li><code>CancelledError</code> se relanza para cancelación limpia</li>
+    <li>Sleep de 60s entre chequeos (no busy-wait)</li>
+</ul>
+
+<h3>8.4 Monitoreo</h3>
+<p>Endpoint <code>GET /api/background/status</code> — estado en vivo del worker con última ejecución y total de corridas de cada tarea.</p>
+</section>
+
+<!-- ═══ SECTION 9: DASHBOARD ═══ -->
+<section id="s9">
+<h2><span class="section-num">09</span> Dashboard Descentralizado — Monitoreo en Vivo</h2>
+
+<h3>9.1 Descripción</h3>
+<p>Are incluye un dashboard web en <strong>HTML plano</strong> (sin dependencias) para monitorear en tiempo real el estado de la red P2P, IPFS, el background worker y las estadísticas globales del sistema.</p>
+
+<h3>9.2 Funcionalidades</h3>
+<ul>
+    <li><strong>Auto-refresh</strong> — Actualización automática cada 15 segundos</li>
+    <li><strong>5 cards de resumen</strong> — Nodo, IPFS, Peers P2P, Pins, Vocabulario</li>
+    <li><strong>6 secciones detalladas</strong> — IPFS, Datos IPFS, Red P2P, Background Worker, Estadísticas, Usuarios</li>
+    <li><strong>Acciones</strong> — Sincronizar a IPFS, Publicar en P2P, Actualizar manual</li>
+    <li><strong>Fallbacks</strong> — Cada fetch tiene <code>.catch()</code> — si una API falla, el resto sigue</li>
+    <li><strong>Diseño responsive</strong> — Funciona en desktop y móvil</li>
+</ul>
+
+<h3>9.3 Rutas</h3>
+<table>
+    <tr><th>Ruta</th><th>Descripción</th></tr>
+    <tr><td><code>/decentralized-dashboard</code></td><td>Dashboard principal de red descentralizada</td></tr>
+    <tr><td><code>/fl-dashboard</code></td><td>Dashboard de Federated Learning</td></tr>
+</table>
+
+<div class="card green">
+    <p><strong>📊 Secciones del dashboard:</strong> IPFS Daemon, Datos en IPFS, Red P2P, Background Worker, Estadísticas Globales, Usuarios del Sistema.</p>
+</div>
+</section>
+
+<!-- ═══ SECTION 10: BASE PHRASES ═══ -->
+<section id="s10">
+<h2><span class="section-num">10</span> Conocimiento Base (BASE_PHRASES)</h2>
+
+<table>
+    <tr><th>Categoría</th><th>Frases</th><th>Ejemplo</th></tr>
+    <tr><td><strong>Saludos</strong></td><td>12</td><td>"hola como estas", "que tal todo"</td></tr>
+    <tr><td><strong>Identidad combinada</strong></td><td>12</td><td>"como te llamas me llamo are"</td></tr>
+    <tr><td><strong>Preguntas/respuestas</strong></td><td>8</td><td>"te tengo una pregunta", "claro dime"</td></tr>
+    <tr><td><strong>Motivación</strong></td><td>8</td><td>"sigue adelante siempre"</td></tr>
+    <tr><td><strong>Colores</strong></td><td>8</td><td>"el cielo es azul", "de que color es"</td></tr>
+    <tr><td><strong>Números</strong></td><td>5</td><td>"uno dos tres cuatro cinco"</td></tr>
+    <tr><td><strong>Animales</strong></td><td>13</td><td>"que dice el perro el perro ladra"</td></tr>
+    <tr><td><strong>Despedidas</strong></td><td>8</td><td>"que tengas un lindo dia"</td></tr>
+</table>
+
+<div class="card blue">
+    <p><strong>Frases combinadas (pregunta + respuesta):</strong> Una innovación clave. En lugar de frases aisladas, se combinan pregunta y respuesta para que el modelo aprenda la asociación natural.</p>
+</div>
+
+<pre><code>❌ Antes: "como te llamas" y "me llamo are" separados
+✅ Ahora: "como te llamas me llamo are" → asociación directa</code></pre>
+</section>
+
+<!-- ═══ SECTION 11: DIAGRAMA DE ARQUITECTURA ═══ -->
+<section id="s11">
+<h2><span class="section-num">11</span> Diagrama de Arquitectura</h2>
+
+<h3>11.1 Visión General del Sistema</h3>
+<div class="mermaid-wrapper">
+<div class="mermaid">
+flowchart TD
+    subgraph Frontend["🧑 Usuario (Frontend)"]
+        Web["Interfaz Web<br/>(Vue.js SPA)"]
+        CLI["CLI / API Client<br/>(curl, Postman)"]
+    end
+    subgraph Server["🚪 FastAPI Server (:8000)"]
+        Routes["API Routes<br/>30+ endpoints"]
+        Cache["Model Cache<br/>_models: dict"]
+        CORS["CORS Middleware"]
+    end
+    subgraph Storage["💾 Almacenamiento"]
+        DB["SQLite<br/>are.db<br/>• users<br/>• conversations<br/>• messages<br/>• checkpoints"]
+        CK["Checkpoints<br/>• {user_id}.pt<br/>• global_checkpoint.pt"]
+    end
+    subgraph Model["🧠 BebeRNN"]
+        NN["GRU(128) • Embed(32)<br/>~50K params • vocab dinámico"]
+    end
+    Web --> Server
+    CLI --> Server
+    Server --> Model
+    Server --> DB
+    Server --> CK
+    style Frontend fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style Server fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style Storage fill:#1f2937,stroke:#3fb950,color:#e6edf3
+    style Model fill:#1f2937,stroke:#f78166,color:#e6edf3
+</div>
+</div>
+
+<h3>11.2 Diagrama de Capas</h3>
+<div class="mermaid-wrapper">
+<div class="mermaid">
+flowchart TD
+    subgraph Layer1["🧑 CAPA DE USUARIO"]
+        L1["Frase semilla → Identidad única"]
+    end
+    subgraph Layer2["🌐 CAPA DE RED (API REST)"]
+        L2a["Auth Routes"] --- L2b["Chat Routes"]
+        L2b --- L2c["Stats Routes"]
+        L2c --- L2d["Global Routes"]
+    end
+    subgraph Layer3["🧠 CAPA DE MODELO (BebeRNN)"]
+        L3a["Tokenización: texto → IDs"]
+        L3b["Forward: Embed → GRU → LayerNorm → Linear"]
+        L3c["Entrenamiento: AdamW • 3 epochs • CrossEntropy"]
+    end
+    subgraph Layer4["💾 CAPA DE PERSISTENCIA"]
+        L4a["SQLite (are.db)"]
+        L4b["Checkpoints (.pt)"]
+    end
+    Layer1 --> Layer2 --> Layer3 --> Layer4
+    style Layer1 fill:#1f2937,stroke:#58a6ff,color:#e6edf3
+    style Layer2 fill:#1f2937,stroke:#d29922,color:#e6edf3
+    style Layer3 fill:#1f2937,stroke:#f78166,color:#e6edf3
+    style Layer4 fill:#1f2937,stroke:#3fb950,color:#e6edf3
+</div>
+</div>
+
+<h3>11.3 Flujo de Chat Detallado</h3>
+<div class="mermaid-wrapper">
+<div class="mermaid">
+sequenceDiagram
+    participant U as 👤 Usuario
+    participant API as 🤖 API
+    participant M as 🧠 BebeRNN
+    participant DB as 💾 SQLite
+    participant G as 🌍 Global
+
+    U->>API: POST /api/chat/send<br/>{message: "hola"}
+    API->>API: _get_or_create_model()
+    API->>M: train_on_text("hola", epochs=3)
+    M-->>API: {loss: 0.5, accuracy: 72%}
+    API->>M: generate(prompt="hola", temp=0.9)
+    M-->>API: "hola como estas"
+    API->>DB: add_message(user_msg)
+    API->>DB: add_message(response)
+    API->>DB: update_user_stats()
+    API->>DB: _save_model()
+    API->>G: sync_user_vocab_to_global()
+    G-->>API: +0 palabras (ya existen)
+    API-->>U: {response: "hola como estas",<br/>loss: 0.5, accuracy: 72.3%,<br/>vocab_size: 114}
+</div>
+</div>
+
+<h3>11.4 Flujo de Creación de Usuario</h3>
+<div class="mermaid-wrapper">
+<div class="mermaid">
+sequenceDiagram
+    participant U as 👤 Usuario
+    participant API as 🤖 API
+    participant G as 🌍 Global
+    participant M as 🧠 Modelo
+    participant DB as 💾 Disco
+
+    U->>API: POST /api/auth/create
+    API->>API: generate_phrase(12)
+    API->>API: phrase_to_seed()
+    API->>G: get_global_model()
+    G-->>API: Vocab: 155+ palabras
+    API->>M: reset_weights_from_seed(seed)
+    API->>M: seed_base_knowledge(epochs=5)
+    API->>DB: save_checkpoint()
+    API-->>U: {user_id, phrase, short_id, seed}
+</div>
+</div>
+</section>
+
+<!-- ═══ SECTION 12: API REST ═══ -->
+<section id="s12">
+<h2><span class="section-num">12</span> API REST</h2>
+
+<table>
+    <tr><th>Ruta</th><th>Método</th><th>Descripción</th></tr>
+    <tr><td><code>/api/health</code></td><td>GET</td><td>Health check</td></tr>
+    <tr><td><code>/api/auth/create</code></td><td>POST</td><td>Crear usuario con frase semilla</td></tr>
+    <tr><td><code>/api/auth/login</code></td><td>POST</td><td>Iniciar sesión con frase</td></tr>
+    <tr><td><code>/api/conversations/new</code></td><td>POST</td><td>Nueva conversación</td></tr>
+    <tr><td><code>/api/conversations/{user_id}</code></td><td>GET</td><td>Listar conversaciones</td></tr>
+    <tr><td><code>/api/conversation/{id}/messages</code></td><td>GET</td><td>Obtener mensajes</td></tr>
+    <tr><td><code>/api/chat/send</code></td><td>POST</td><td>Enviar mensaje y entrenar</td></tr>
+    <tr><td><code>/api/stats/{user_id}</code></td><td>GET</td><td>Estadísticas del usuario</td></tr>
+    <tr><td><code>/api/global/stats</code></td><td>GET</td><td>Estadísticas globales</td></tr>
+    <tr><td><code>/api/model/export/{user_id}</code></td><td>POST</td><td>Exportar checkpoint</td></tr>
+    <tr><td><code>/api/model/generate-phrase</code></td><td>POST</td><td>Generar frase semilla</td></tr>
+    <tr><td><code>/api/global/checkpoint</code></td><td>GET</td><td>Descargar checkpoint global</td></tr>
+    <tr><td><code>/api/global/federated/status</code></td><td>GET</td><td>Estado de FL</td></tr>
+    <tr><td><code>/api/global/federated/contribute</code></td><td>POST</td><td>Contribuir delta FL</td></tr>
+    <tr><td><code>/api/global/federated/aggregate</code></td><td>POST</td><td>Ejecutar FedAvg</td></tr>
+    <tr><td><code>/api/p2p/status</code></td><td>GET</td><td>Estado de la red P2P</td></tr>
+    <tr><td><code>/api/p2p/register</code></td><td>POST</td><td>Registrar un peer Are</td></tr>
+    <tr><td><code>/api/p2p/peers</code></td><td>GET</td><td>Listar peers conocidos</td></tr>
+    <tr><td><code>/api/p2p/heartbeat</code></td><td>POST</td><td>Heartbeat de peer</td></tr>
+    <tr><td><code>/api/p2p/publish</code></td><td>POST</td><td>Publicar nodo en IPFS DHT</td></tr>
+    <tr><td><code>/api/p2p/sync-checkpoint</code></td><td>POST</td><td>Sincronizar checkpoint desde peer</td></tr>
+    <tr><td><code>/api/p2p/discover-dht</code></td><td>GET</td><td>Descubrir peers via IPFS DHT</td></tr>
+    <tr><td><code>/api/ipfs/health</code></td><td>GET</td><td>Estado del daemon IPFS</td></tr>
+    <tr><td><code>/api/ipfs/sync</code></td><td>POST</td><td>Sincronizar datos a IPFS</td></tr>
+    <tr><td><code>/api/ipfs/data</code></td><td>GET</td><td>Datos almacenados en IPFS</td></tr>
+    <tr><td><code>/api/ipfs/publish-checkpoint/{user_id}</code></td><td>POST</td><td>Publicar checkpoint de usuario en IPFS</td></tr>
+    <tr><td><code>/api/ipfs/restore-user/{user_id}</code></td><td>POST</td><td>Restaurar usuario desde IPFS</td></tr>
+    <tr><td><code>/api/background/status</code></td><td>GET</td><td>Estado del background worker</td></tr>
+    <tr><td><code>/fl-dashboard</code></td><td>GET</td><td>Dashboard de Federated Learning</td></tr>
+    <tr><td><code>/decentralized-dashboard</code></td><td>GET</td><td>Dashboard de red descentralizada</td></tr>
+</table>
+
+<h3>12.2 Flujo de Chat</h3>
+<ol>
+    <li><strong>Entrenar</strong> en el mensaje del usuario (3 epochs, lr=0.01)</li>
+    <li><strong>Generar</strong> respuesta (max_length=50, temp=0.9, top_k=35)</li>
+    <li><strong>Almacenar</strong> mensajes en SQLite</li>
+    <li><strong>Actualizar</strong> estadísticas del usuario</li>
+    <li><strong>Guardar</strong> checkpoint en disco</li>
+    <li><strong>Sincronizar</strong> nuevas palabras al checkpoint global</li>
+</ol>
+</section>
+
+<!-- ═══ SECTION 13: PERSISTENCIA ═══ -->
+<section id="s13">
+<h2><span class="section-num">13</span> Persistencia y Almacenamiento</h2>
+
+<h3>13.1 Estructura de Archivos</h3>
+<pre><code>Are/
+├── backend/
+│   ├── api.py                 ← FastAPI REST API (auth, chat, stats, P2P, IPFS)
+│   ├── model.py               ← BebeRNN + BASE_PHRASES
+│   ├── seed.py                ← Frases semilla BIP39
+│   ├── database.py            ← SQLite operations
+│   ├── global_knowledge.py    ← Checkpoint hereditario + Federated Learning
+│   ├── p2p_discovery.py       ← P2P Discovery
+│   ├── ipfs_persistence.py    ← Persistencia IPFS
+│   ├── ipfs_knowledge.py      ← Publicación/descarga en IPFS
+│   └── data/
+│       ├── are.db             ← SQLite database
+│       ├── checkpoints/
+│       │   └── {user_id}.pt   ← Checkpoints por usuario
+│       ├── global/
+│       │   └── global_checkpoint.pt  ← Checkpoint global
+│       ├── ipfs/
+│       │   └── latest_cid.json       ← Último CID publicado
+│       └── federated/
+│           └── round_0/              ← Weight deltas de FL
+├── frontend/
+│   ├── decentralized-dashboard.html  ← Dashboard P2P/IPFS
+│   └── fl-dashboard.html             ← Dashboard Federated Learning
+docker-compose.yml              ← Multi-nodo (master + test)
+PAPER.md                        ← Whitepaper técnico
+PAPER.html                      ← Versión HTML con diagramas Mermaid</code></pre>
+
+<h3>13.2 Tablas SQLite</h3>
+<table>
+    <tr><th>Tabla</th><th>Campos clave</th></tr>
+    <tr><td><code>users</code></td><td>id, seed_phrase, seed_hash, short_id, total_interactions, vocab_size</td></tr>
+    <tr><td><code>conversations</code></td><td>id, user_id, title, created_at, updated_at</td></tr>
+    <tr><td><code>messages</code></td><td>id, conversation_id, role, content, training_loss, training_accuracy</td></tr>
+    <tr><td><code>model_checkpoints</code></td><td>user_id, path, vocab_size, interactions</td></tr>
+    <tr><td><code>peers</code></td><td>node_id, name, host, api_port, last_seen, is_active, metadata</td></tr>
+    <tr><td><code>ipfs_pins</code></td><td>cid, pin_type, reference, size_bytes, pinned_at, metadata</td></tr>
+    <tr><td><code>federated_deltas</code></td><td>id, user_id, round_num, delta_path, contributed_at</td></tr>
+    <tr><td><code>fl_state</code></td><td>current_round, pending_count, last_aggregated_at, auto_min_deltas, auto_max_hours</td></tr>
+</table>
+</section>
+
+<!-- ═══ SECTION 14: GENERACIÓN ═══ -->
+<section id="s14">
+<h2><span class="section-num">14</span> Generación de Respuestas</h2>
+
+<table>
+    <tr><th>Parámetro</th><th>Default</th><th>Efecto</th></tr>
+    <tr><td><code>max_length</code></td><td>50</td><td>Longitud máxima de respuesta</td></tr>
+    <tr><td><code>temperature</code></td><td>0.9</td><td>Controla creatividad (mayor = más aleatorio)</td></tr>
+    <tr><td><code>top_k</code></td><td>35</td><td>Solo considera los top K candidatos</td></tr>
+    <tr><td><code>repetition_penalty</code></td><td>1.2</td><td>Penaliza palabras ya usadas</td></tr>
+</table>
+
+<h3>14.2 Penalización Progresiva</h3>
+<table>
+    <tr><th>Veces usada</th><th>Penalización</th><th>Efecto</th></tr>
+    <tr><td>1ª vez</td><td>/ 1.2</td><td>Penalización suave (permite reuso natural)</td></tr>
+    <tr><td>2ª vez</td><td>/ 1.35</td><td>Penalización notable</td></tr>
+    <tr><td>3ª vez</td><td>/ 1.50</td><td>Penalización fuerte</td></tr>
+    <tr><td>4ª vez</td><td>/ 1.65</td><td>Casi imposible de repetir</td></tr>
+</table>
+
+<h3>14.3 Fallback</h3>
+<p>Si la respuesta es demasiado corta (&lt; 3 caracteres), se reintenta con parámetros más creativos: <code>max_length=70</code>, <code>temperature=1.1</code>, <code>top_k=50</code>.</p>
+</section>
+
+<!-- ═══ SECTION 15: MÉTRICAS ═══ -->
+<section id="s15">
+<h2><span class="section-num">15</span> Métricas y Seguimiento</h2>
+
+<h3>15.1 Por Usuario</h3>
+<p><code>GET /api/stats/{user_id}</code> retorna:</p>
+<ul>
+    <li><strong>vocab_size</strong> — palabras que ha aprendido</li>
+    <li><strong>total_params</strong> — parámetros del modelo</li>
+    <li><strong>total_interactions</strong> — mensajes enviados</li>
+    <li><strong>total_conversations</strong> — conversaciones</li>
+    <li><strong>total_messages</strong> — mensajes totales</li>
+</ul>
+
+<h3>15.2 Globales</h3>
+<p><code>GET /api/global/stats</code> retorna:</p>
+<ul>
+    <li>Estado del checkpoint (vocabulario, tamaño, palabras)</li>
+    <li>Total de usuarios, conversaciones, mensajes</li>
+    <li>Lista de usuarios con sus estadísticas</li>
+</ul>
+</section>
+
+<!-- ═══ SECTION 16: LIMITACIONES ═══ -->
+<section id="s16">
+<h2><span class="section-num">16</span> Limitaciones y Trabajo Futuro</h2>
+
+<h3>16.1 Limitaciones Actuales</h3>
+<ol>
+    <li><strong>Modelo pequeño</strong> — ~50K parámetros limita la complejidad de oraciones</li>
+    <li><strong>Aprendizaje lento</strong> — Se necesitan ~1000 interacciones para coherencia básica</li>
+    <li><strong>Sin memoria a largo plazo</strong> — Solo aprende del contexto inmediato</li>
+    <li><strong>Tokenización simple</strong> — Separación por espacios, sin subword tokenization</li>
+</ol>
+
+<h3>16.2 Próximos Pasos</h3>
+<ul>
+    <li><input type="checkbox" checked disabled> <strong>Federated Learning</strong> — Nodos que periódicamente envían actualizaciones al modelo central</li>
+    <li><input type="checkbox" checked disabled> <strong>IPFS Integration</strong> — Almacenamiento descentralizado en IPFS</li>
+    <li><input type="checkbox" checked disabled> <strong>P2P Discovery</strong> — Descubrimiento descentralizado de nodos Are</li>
+    <li><input type="checkbox" checked disabled> <strong>Background Worker</strong> — Tareas periódicas automáticas</li>
+    <li><input type="checkbox" checked disabled> <strong>Decentralized Dashboard</strong> — Monitoreo en vivo de la red P2P/IPFS</li>
+    <li><input type="checkbox" checked disabled> <strong>Multi-node Deployment</strong> — Múltiples nodos Are colaborando</li>
+    <li><input type="checkbox" checked disabled> <strong>Exportación a ONNX</strong> — Inferencia sin PyTorch</li>
+    <li><input type="checkbox" checked disabled> <strong>Web UI</strong> — SiriInterface + AuthScreen conectada a la API</li>
+    <li><input type="checkbox" checked disabled> <strong>Importación/Exportación</strong> — Compartir Ares entre nodos</li>
+    <li><input type="checkbox" checked disabled> <strong>Múltiples idiomas</strong> — Frases en inglés + language param</li>
+</ul>
+</section>
+
+<!-- ═══ SECTION 17: REFERENCIAS ═══ -->
+<section id="s17">
+<h2><span class="section-num">17</span> Referencias</h2>
+<ul>
+    <li><strong>BIP39</strong> — Mnemonic code for generating deterministic keys. Bitcoin Improvement Proposal 39.</li>
+    <li><strong>GRU</strong> — Cho et al., "Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation", 2014.</li>
+    <li><strong>AdamW</strong> — Loshchilov & Hutter, "Decoupled Weight Decay Regularization", 2017.</li>
+    <li><strong>SHA-256</strong> — NIST FIPS PUB 180-4, "Secure Hash Standard", 2015.</li>
+    <li><strong>IPFS</strong> — Benet, "IPFS — Content Addressed, Versioned, P2P File System", 2014.</li>
+</ul>
+</section>
+
+<!-- ═══ APÉNDICE A ═══ -->
+<section id="apendice-a">
+<h2><span class="section-num">A</span> Apéndice A: Lista Completa de BASE_PHRASES</h2>
+
+<h3>Saludos</h3>
+<pre><code>"hola como estas"      "bien gracias y tu"
+"muy bien gracias"     "que tal todo"
+"todo bien por aqui"   "me alegro mucho"
+"un gusto conocerte"   "igualmente mucho gusto"
+"encantada de conocerte"   "que cuentas hoy"
+"nada nuevo por aqui"  "cuentame algo interesante"</code></pre>
+
+<h3>Identidad Combinada</h3>
+<pre><code>"como te llamas me llamo are"
+"quien eres soy are tu asistente personal"
+"que eres soy un asistente personal"
+"cual es tu nombre soy are"
+"me llamo are"              "soy are"
+"soy are tu asistente personal"
+"me llamo are y soy tu asistente"
+"soy un asistente personal"
+"soy tu asistente personal are"
+"puedo ayudarte con lo que necesites"
+"soy are un asistente inteligente"</code></pre>
+
+<h3>Preguntas y Respuestas</h3>
+<pre><code>"te tengo una pregunta"      "claro dime tu pregunta"
+"no entiendo muy bien"       "puedes repetir por favor"
+"claro que si"               "por supuesto"
+"que bonito mensaje"         "me gusta mucho eso"</code></pre>
+
+<h3>Motivación</h3>
+<pre><code>"sigue adelante siempre"     "nunca te rindas"
+"cada dia se aprende algo nuevo"  "el conocimiento es poder"
+"la practica hace al maestro"
+"poco a poco voy aprendiendo"
+"gracias por enseñarme"      "es un placer aprender contigo"</code></pre>
+
+<h3>Colores</h3>
+<pre><code>"el cielo es azul"             "el sol es amarillo"
+"la hierba es verde"           "la nieve es blanca"
+"las rosas son rojas"          "el mar es azul"
+"de que color es el cielo azul"
+"de que color es el sol amarillo"</code></pre>
+
+<h3>Números</h3>
+<pre><code>"uno dos tres cuatro cinco"    "seis siete ocho nueve diez"
+"sabes contar uno dos tres"    "cuenta conmigo uno dos tres"
+"aprende a contar del uno al diez"</code></pre>
+
+<h3>Animales</h3>
+<pre><code>"que dice el perro el perro ladra"
+"que dice el gato el gato maulla"
+"que dice la vaca la vaca dice mu"
+"que hace el pajaro el pajaro canta"
+"el perro ladra"               "el gato maulla"
+"el pajaro canta"              "el pez nada en el agua"
+"el caballo corre rapido"      "la vaca dice mu"
+"el leon es el rey de la selva"
+"el elefante es muy grande"    "el delfin nada en el mar"</code></pre>
+
+<h3>Despedidas</h3>
+<pre><code>"que tengas un lindo dia"      "hasta luego fue un placer"
+"nos vemos pronto"             "cuidate mucho"
+"que te vaya bien"             "estoy aqui para ayudarte"
+"preguntame lo que quieras"    "vamos a aprender juntos"</code></pre>
+</section>
+
+<!-- ═══ APÉNDICE B ═══ -->
+<section id="apendice-b">
+<h2><span class="section-num">B</span> Apéndice B: Wordlist de Frases Semilla</h2>
+<p>822 palabras del español cuidadosamente seleccionadas para ser fáciles de memorizar y sin ambigüedades (ver <code>Are/backend/seed.py</code> para la lista completa).</p>
+</section>
+
+<!-- ═══ CHANGELOG ═══ -->
+<section id="changelog">
+<h2><span class="section-num">C</span> Changelog</h2>
+
+<div class="changelog-entry">
+    <div><span class="version-tag">v0.5.0</span> <span class="date">2026-06-22</span></div>
+    <p><strong>Exportación ONNX + Multi-idioma + Import/Export</strong></p>
+    <p><strong>Agregado:</strong></p>
+    <ul>
+        <li><code>export_to_onnx()</code> — Exportación de BebeRNN a ONNX (inferencia sin PyTorch) + endpoint <code>POST /api/model/export-onnx/{user_id}</code></li>
+        <li><code>BASE_PHRASES_EN</code> — 75 frases base en inglés + <code>WORDLIST_EN</code> (822 palabras BIP39-style)</li>
+        <li>Parámetro <code>language</code> en cadena completa: API → DB → Modelo (columna <code>users.language</code>)</li>
+        <li><code>POST /api/model/import</code> — Importar checkpoint de usuario (body raw .pt) con validación y cache invalidation</li>
+        <li>Dependencias Python: <code>onnx>=1.16.0</code>, <code>onnxscript>=0.1.0</code></li>
+    </ul>
+    <p><strong>Modificado:</strong> <code>seed.py</code> — WORDLIST→WORDLIST_ES + WORDLIST_EN; <code>model.py</code> — BASE_PHRASES dict + seed_base_knowledge(language); <code>global_knowledge.py</code> — create_model_with_heritage(seed_int, language)</p>
+
+<div class="changelog-entry">
+    <div><span class="version-tag">v0.4.0</span> <span class="date">2026-06-22</span></div>
+    <p><strong>Red P2P Descentralizada</strong> — Infraestructura P2P, IPFS, background worker y dashboard descentralizado.</p>
+    <p><strong>Agregado:</strong></p>
+    <ul>
+        <li><code>p2p_discovery.py</code> — Registro bidireccional, publicación en IPFS DHT/IPNS, heartbeats, sync de checkpoint</li>
+        <li><code>ipfs_persistence.py</code> — Persistencia descentralizada: checkpoints de usuario, conversaciones, identidad del nodo</li>
+        <li><code>ipfs_knowledge.py</code> — Publicación/descarga del checkpoint global en IPFS con integridad SHA-256</li>
+        <li>Background worker asíncrono: P2P Publish, Heartbeat, IPFS Sync (configurable via env vars)</li>
+        <li><code>decentralized-dashboard.html</code> — Dashboard web con IPFS, P2P, background worker y estadísticas</li>
+        <li>Soporte multi-nodo en docker-compose.yml (master + test)</li>
+        <li>12 nuevas rutas API: P2P (7), IPFS (5), background worker (1), dashboards (2)</li>
+    </ul>
+    <p><strong>Modificado:</strong> api.py — nuevas rutas + startup del background worker, docker-compose.yml — dos servicios</p>
+    <p><strong>Corregido:</strong> sync_checkpoint_from_peer() — ahora guarda en data/global/ (no data/ipfs/), con backup automático</p>
+</div>
+
+<div class="changelog-entry">
+    <div><span class="version-tag">v0.3.0</span> <span class="date">2026-06-21</span></div>
+    <p><strong>Aprendizaje Federado (FL)</strong> — Weight deltas y Federated Averaging entre usuarios.</p>
+    <p><strong>Agregado:</strong></p>
+    <ul>
+        <li><code>federated_deltas</code> / <code>fl_state</code> — tablas SQLite para FL</li>
+        <li><code>compute_weight_delta()</code> — delta = user_weights - global_weights</li>
+        <li><code>apply_aggregated_delta()</code> — FedAvg: promedio de deltas + aplicación</li>
+        <li>Endpoints FL: <code>GET /api/global/federated/status</code>, <code>POST .../contribute</code>, <code>POST .../aggregate</code></li>
+        <li><code>chat()</code> ahora contribuye automáticamente weight deltas post-entrenamiento</li>
+        <li><code>GET /api/global/checkpoint</code> — descarga directa del checkpoint global</li>
+        <li>Soporte para nodos externos vía base64 en <code>/federated/contribute</code></li>
+    </ul>
+    <p><strong>Modificado:</strong> global_knowledge.py — nuevas funciones FL, database.py — nuevas tablas, api.py — nuevos endpoints + auto-contribución en chat</p>
+</div>
+
+<div class="changelog-entry">
+    <div><span class="version-tag">v0.2.0</span> <span class="date">2026-06-21</span></div>
+    <p><strong>Checkpoint Hereditario</strong> — Nuevo sistema de herencia de conocimiento entre usuarios.</p>
+    <p><strong>Agregado:</strong></p>
+    <ul>
+        <li><code>global_knowledge.py</code> — módulo de checkpoint global</li>
+        <li><code>create_model_with_heritage()</code> — herencia de vocabulario global</li>
+        <li><code>sync_user_vocab_to_global()</code> — sincronización de nuevas palabras</li>
+        <li><code>pull_global_vocab()</code> — usuarios jalan vocabulario nuevo</li>
+        <li>Endpoint <code>GET /api/global/stats</code></li>
+        <li><code>PAPER.md</code> + <code>PAPER.html</code> — whitepaper técnico</li>
+    </ul>
+    <p><strong>Modificado:</strong> api.py — herencia en nuevos usuarios, sincronización post-chat, pull en existentes</p>
+    <p><strong>Eliminado:</strong> Endpoint <code>/api/global-stats</code></p>
+</div>
+
+<div class="changelog-entry">
+    <div><span class="version-tag">v0.1.5</span> <span class="date">2026-06-20</span></div>
+    <p><strong>Conocimiento Base Expandido</strong> — 19 nuevas frases: colores, números y animales.</p>
+</div>
+
+<div class="changelog-entry">
+    <div><span class="version-tag">v0.1.4</span> <span class="date">2026-06-20</span></div>
+    <p><strong>Identidad y Frases Combinadas</strong> — Frases Q&A combinadas para identidad. <code>seed_base_knowledge</code> epochs 2→5.</p>
+</div>
+
+<div class="changelog-entry">
+    <div><span class="version-tag">v0.1.3</span> <span class="date">2026-06-19</span></div>
+    <p><strong>Generación Mejorada</strong> — Parámetros optimizados: max_length 40→50, top_k 20→35, temperature 0.8→0.9, penalización progresiva.</p>
+</div>
+
+<div class="changelog-entry">
+    <div><span class="version-tag">v0.1.2</span> <span class="date">2026-06-18</span></div>
+    <p><strong>Primer Release</strong> — BebeRNN, seed phrases, API REST, SQLite, checkpoints, Docker.</p>
+</div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+    <p><strong>Are</strong> — Inteligencia artificial que aprende desde cero, como un bebé.</p>
+    <p>Documentación actualizada: Junio 2026</p>
+</footer>
+
+</div>
+</body>
+</html>

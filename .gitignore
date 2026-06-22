@@ -1,0 +1,39 @@
+# ── Python ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+*.egg
+venv/
+.env
+.venv/
+*.so
+
+# ── Node ──
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# ── Docker ──
+.docker/
+
+# ── OS ──
+.DS_Store
+Thumbs.db
+
+# ── IDE ──
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ── Project data (generated at runtime) ──
+backend/data/
+!backend/data/.gitkeep
+
+# ── Frontend build ──
+frontend/dist/
+
+# ── Logs ──
+*.log

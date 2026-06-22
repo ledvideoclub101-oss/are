@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Are — FL Dashboard</title>
+<style>
+:root {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-hover: #1c2128;
+    --border: #30363d;
+    --text: #e6edf3;
+    --text-dim: #8b949e;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d29922;
+    --accent4: #f78166;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+.container { max-width: 900px; margin: 0 auto; padding: 24px; }
+
+/* Header */
+header {
+    border-bottom: 1px solid var(--border);
+    padding: 24px 0 20px;
+    margin-bottom: 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+header h1 { font-size: 1.5em; font-weight: 700; letter-spacing: -0.02em; }
+header .version { color: var(--accent); font-size: 0.85em; font-weight: 500; }
+.status-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    margin-right: 6px;
+}
+.status-dot.online { background: var(--accent2); box-shadow: 0 0 6px var(--accent2); }
+.status-dot.offline { background: var(--accent4); }
+
+/* Cards grid */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+.card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+}
+.card .label {
+    font-size: 0.8em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+.card .value {
+    font-size: 1.8em;
+    font-weight: 700;
+}
+.card .value.accent { color: var(--accent); }
+.card .value.green { color: var(--accent2); }
+.card .value.yellow { color: var(--accent3); }
+.card .value.red { color: var(--accent4); }
+.card .sub {
+    font-size: 0.85em;
+    color: var(--text-dim);
+    margin-top: 4px;
+}
+
+/* Progress bar */
+.progress-bar {
+    background: #21262d;
+    border-radius: 20px;
+    height: 8px;
+    margin: 12px 0 4px;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    border-radius: 20px;
+    transition: width 0.5s ease;
+    background: linear-gradient(90deg, var(--accent3), var(--accent2));
+}
+
+/* Sections */
+.section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+}
+.section h2 {
+    font-size: 1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+    margin-bottom: 16px;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+th, td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9em;
+}
+th {
+    color: var(--text-dim);
+    font-weight: 500;
+    font-size: 0.8em;
+    text-transform: uppercase;
+}
+tr:last-child td { border-bottom: none; }
+td { color: var(--text); }
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg-hover);
+    color: var(--text);
+    font-size: 0.9em;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn:hover { background: #21262d; border-color: var(--accent); }
+.btn:active { transform: scale(0.97); }
+.btn.primary {
+    background: rgba(88,166,255,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+.btn.primary:hover { background: rgba(88,166,255,0.25); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Flash messages */
+.flash {
+    padding: 10px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 0.9em;
+    display: none;
+}
+.flash.success { background: rgba(63,185,80,0.15); color: var(--accent2); border: 1px solid rgba(63,185,80,0.3); display: block; }
+.flash.error { background: rgba(247,102,118,0.15); color: var(--accent4); border: 1px solid rgba(247,102,118,0.3); display: block; }
+.flash.info { background: rgba(88,166,255,0.15); color: var(--accent); border: 1px solid rgba(88,166,255,0.3); display: block; }
+
+/* Timestamp */
+.timestamp {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.8em;
+    margin-top: 24px;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+    .container { padding: 16px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    header h1 { font-size: 1.2em; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+    <div>
+        <h1>🧬 FL Dashboard</h1>
+        <div class="version">Are — Federated Learning Monitor</div>
+    </div>
+    <div>
+        <span id="connection-status" class="status-dot offline"></span>
+        <span id="connection-text" style="font-size:0.85em;color:var(--text-dim)">Desconectado</span>
+    </div>
+</header>
+
+<div id="flash-container"></div>
+
+<!-- Stats cards -->
+<div class="grid">
+    <div class="card">
+        <div class="label">Ronda Actual</div>
+        <div class="value accent" id="round-number">—</div>
+        <div class="sub">Federated Learning round</div>
+    </div>
+    <div class="card">
+        <div class="label">Deltas Pendientes</div>
+        <div class="value yellow" id="pending-deltas">—</div>
+        <div class="sub" id="pending-sub">de <span id="auto-min">5</span> para auto-agregar</div>
+    </div>
+    <div class="card">
+        <div class="label">Última Agregación</div>
+        <div class="value green" id="last-agg">—</div>
+        <div class="sub" id="last-agg-sub">hace — h</div>
+    </div>
+    <div class="card">
+        <div class="label">Threshold Horas</div>
+        <div class="value" id="max-hours" style="color:var(--accent)">—</div>
+        <div class="sub">auto-agregación por tiempo</div>
+    </div>
+</div>
+
+<!-- Progress toward auto-aggregation -->
+<div class="section">
+    <h2>⏱ Progreso hacia Auto-Agregación</h2>
+    <div style="display:flex;justify-content:space-between;font-size:0.85em;color:var(--text-dim);margin-bottom:4px;">
+        <span>Deltas: <strong id="progress-deltas" style="color:var(--text)">0</strong> / <strong id="progress-target" style="color:var(--accent)">5</strong></span>
+        <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:0.8em;color:var(--text-dim);margin-top:8px;">
+        <span>🕐 Horas desde última: <strong id="hours-since" style="color:var(--text)">—</strong></span>
+        <span>Umbral: <strong id="hours-threshold" style="color:var(--accent3)">24</strong> h</span>
+    </div>
+</div>
+
+<!-- Actions -->
+<div class="section" style="display:flex;gap:12px;flex-wrap:wrap;">
+    <button class="btn primary" onclick="triggerAggregation()">
+        ⚡ Agregar Ahora
+    </button>
+    <button class="btn" onclick="refreshData()">
+        🔄 Actualizar
+    </button>
+    <span style="font-size:0.8em;color:var(--text-dim);align-self:center;margin-left:auto;">
+        Auto-refresh cada <span id="refresh-interval">10</span>s
+    </span>
+</div>
+
+<!-- Contributors -->
+<div class="section" id="contributors-section">
+    <h2>👥 Contribuyentes de la Ronda Actual</h2>
+    <div id="contributors-empty" style="color:var(--text-dim);font-style:italic;padding:12px 0;text-align:center;">
+        Nadie ha contribuido aún a esta ronda.
+    </div>
+    <table id="contributors-table" style="display:none;">
+        <thead><tr><th>Usuario</th><th>Short ID</th><th>Contribuyó</th></tr></thead>
+        <tbody id="contributors-body"></tbody>
+    </table>
+</div>
+
+<!-- History (from global stats users) -->
+<div class="section">
+    <h2>📊 Usuarios del Sistema</h2>
+    <div id="users-empty" style="color:var(--text-dim);font-style:italic;padding:12px 0;text-align:center;">
+        No hay usuarios registrados.
+    </div>
+    <table id="users-table" style="display:none;">
+        <thead><tr><th>Short ID</th><th>Interacciones</th><th>Vocab</th><th>Creado</th></tr></thead>
+        <tbody id="users-body"></tbody>
+    </table>
+</div>
+
+<div class="timestamp" id="last-updated">Esperando datos...</div>
+
+</div>
+
+<script>
+const API_BASE = window.location.origin;
+let refreshTimer = null;
+
+function showFlash(message, type = 'info') {
+    const container = document.getElementById('flash-container');
+    const el = document.createElement('div');
+    el.className = `flash ${type}`;
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 5000);
+}
+
+function timeAgo(timestamp) {
+    if (!timestamp) return 'nunca';
+    const seconds = Math.floor((Date.now() / 1000) - timestamp);
+    if (seconds < 60) return 'justo ahora';
+    if (seconds < 3600) return `hace ${Math.floor(seconds / 60)} min`;
+    if (seconds < 86400) return `hace ${Math.floor(seconds / 3600)} h`;
+    return `hace ${Math.floor(seconds / 86400)} d`;
+}
+
+function formatDate(timestamp) {
+    if (!timestamp) return '—';
+    const d = new Date(timestamp * 1000);
+    return d.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
+async function refreshData() {
+    try {
+        // Fetch FL status
+        const flResp = await fetch(`${API_BASE}/api/global/federated/status`);
+        if (!flResp.ok) throw new Error(`HTTP ${flResp.status}`);
+        const fl = await flResp.json();
+
+        // Update connection status
+        document.getElementById('connection-status').className = 'status-dot online';
+        document.getElementById('connection-text').textContent = 'Conectado';
+
+        // Update cards
+        document.getElementById('round-number').textContent = fl.current_round;
+        document.getElementById('pending-deltas').textContent = fl.pending_deltas;
+        document.getElementById('auto-min').textContent = fl.auto_min_deltas || 5;
+        document.getElementById('max-hours').textContent = fl.auto_max_hours || 24;
+
+        // Last aggregation
+        if (fl.last_aggregated_at) {
+            document.getElementById('last-agg').textContent = formatDate(fl.last_aggregated_at);
+            document.getElementById('last-agg-sub').textContent = `hace ${timeAgo(fl.last_aggregated_at)}`;
+        } else {
+            document.getElementById('last-agg').textContent = '—';
+            document.getElementById('last-agg-sub').textContent = 'nunca agregado';
+        }
+
+        // Progress bar
+        const minDeltas = fl.auto_min_deltas || 5;
+        const pending = fl.pending_deltas || 0;
+        const pct = Math.min(100, (pending / minDeltas) * 100);
+        document.getElementById('progress-deltas').textContent = pending;
+        document.getElementById('progress-target').textContent = minDeltas;
+        document.getElementById('progress-pct').textContent = `${Math.round(pct)}%`;
+        document.getElementById('progress-fill').style.width = `${pct}%`;
+
+        // Hours since
+        const hoursSince = fl.hours_since_last_aggregation;
+        document.getElementById('hours-since').textContent = hoursSince !== null ? `${hoursSince}h` : '—';
+        document.getElementById('hours-threshold').textContent = fl.auto_max_hours || 24;
+
+        // Contributors
+        const contributors = fl.contributors || [];
+        if (contributors.length > 0) {
+            document.getElementById('contributors-empty').style.display = 'none';
+            document.getElementById('contributors-table').style.display = 'table';
+            const tbody = document.getElementById('contributors-body');
+            tbody.innerHTML = '';
+            for (const c of contributors) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-family:monospace;font-size:0.85em;">${c.user_id}</td>
+                    <td style="color:var(--accent)">#${c.short_id}</td>
+                    <td>${timeAgo(c.contributed_at)}</td>
+                `;
+                tbody.appendChild(tr);
+            }
+        } else {
+            document.getElementById('contributors-empty').style.display = 'block';
+            document.getElementById('contributors-table').style.display = 'none';
+        }
+
+        // Fetch global stats for users
+        const statsResp = await fetch(`${API_BASE}/api/global/stats`);
+        if (statsResp.ok) {
+            const stats = await statsResp.json();
+            const users = stats.users || [];
+            if (users.length > 0) {
+                document.getElementById('users-empty').style.display = 'none';
+                document.getElementById('users-table').style.display = 'table';
+                const tbody = document.getElementById('users-body');
+                tbody.innerHTML = '';
+                for (const u of users) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="color:var(--accent)">#${u.short_id}</td>
+                        <td>${u.total_interactions}</td>
+                        <td>${u.vocab_size}</td>
+                        <td>${formatDate(u.created_at)}</td>
+                    `;
+                    tbody.appendChild(tr);
+                }
+            }
+        }
+
+        document.getElementById('last-updated').textContent = `Actualizado: ${new Date().toLocaleTimeString('es-ES')}`;
+
+    } catch (err) {
+        document.getElementById('connection-status').className = 'status-dot offline';
+        document.getElementById('connection-text').textContent = 'Error de conexión';
+        showFlash(`Error al conectar: ${err.message}`, 'error');
+    }
+}
+
+async function triggerAggregation() {
+    const btn = document.querySelector('.btn.primary');
+    btn.disabled = true;
+    btn.textContent = '⏳ Agregando...';
+    try {
+        const resp = await fetch(`${API_BASE}/api/global/federated/aggregate`, { method: 'POST' });
+        const data = await resp.json();
+        if (data.status === 'success') {
+            showFlash(`✅ Agregación completada: ${data.aggregated} deltas → ronda ${data.new_round}`, 'success');
+        } else {
+            showFlash(`ℹ️ ${data.status}`, 'info');
+        }
+        await refreshData();
+    } catch (err) {
+        showFlash(`❌ Error: ${err.message}`, 'error');
+    } finally {
+        btn.disabled = false;
+        btn.textContent = '⚡ Agregar Ahora';
+    }
+}
+
+// Auto-refresh
+function startAutoRefresh() {
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = setInterval(refreshData, 10000);
+}
+
+// Initial load
+refreshData();
+startAutoRefresh();
+</script>
+
+</body>
+</html>

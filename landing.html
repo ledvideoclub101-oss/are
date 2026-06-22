@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Are — Red Neuronal Descentralizada</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧠</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── Reset & Base ── */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --bg: #0a0e14;
+    --bg-card: #111820;
+    --bg-elevated: #182230;
+    --border: #1e2d3d;
+    --text: #c9d1d9;
+    --text-dim: #6e7681;
+    --text-bright: #f0f6fc;
+    --accent: #58a6ff;
+    --accent2: #3fb950;
+    --accent3: #d29922;
+    --accent4: #f78166;
+    --gradient: linear-gradient(135deg, #58a6ff 0%, #3fb950 50%, #d29922 100%);
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: 'JetBrains Mono', 'Consolas', monospace;
+    --max-width: 1100px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+/* ── Animated background ── */
+.bg-grid {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+        linear-gradient(rgba(88,166,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(88,166,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.bg-glow {
+    position: fixed;
+    top: -30%; left: -10%;
+    width: 60%; height: 80%;
+    background: radial-gradient(ellipse, rgba(88,166,255,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* ── Navbar ── */
+nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(10,14,20,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+}
+
+nav .nav-inner {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 60px;
+}
+
+nav .logo {
+    font-weight: 700;
+    font-size: 1.2em;
+    color: var(--text-bright);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+nav .logo span { background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+nav .nav-links { display: flex; gap: 24px; align-items: center; }
+
+nav .nav-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.9em;
+    transition: color 0.2s;
+}
+
+nav .nav-links a:hover { color: var(--text); }
+
+.btn-primary {
+    display: inline-block;
+    background: linear-gradient(135deg, #58a6ff, #3fb950);
+    color: #fff;
+    font-weight: 600;
+    padding: 10px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9em;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(88,166,255,0.25);
+}
+
+.btn-secondary {
+    display: inline-block;
+    color: var(--accent);
+    font-weight: 500;
+    padding: 10px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.9em;
+    border: 1px solid var(--accent);
+    transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+    background: rgba(88,166,255,0.1);
+}
+
+/* ── Layout ── */
+.container {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+}
+
+/* ── Hero ── */
+.hero {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: 60px;
+    position: relative;
+}
+
+.hero-content { max-width: 720px; }
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(88,166,255,0.1);
+    border: 1px solid rgba(88,166,255,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    color: var(--accent);
+    margin-bottom: 24px;
+}
+
+.hero-badge .dot {
+    width: 6px; height: 6px;
+    background: var(--accent2);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+.hero h1 {
+    font-size: 3.5em;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--text-bright);
+    margin-bottom: 16px;
+}
+
+.hero h1 .gradient-text {
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero p {
+    font-size: 1.15em;
+    color: var(--text-dim);
+    max-width: 600px;
+    margin-bottom: 36px;
+    line-height: 1.8;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+}
+
+.hero-stats {
+    display: flex;
+    gap: 40px;
+}
+
+.hero-stats .stat {
+    text-align: center;
+}
+
+.hero-stats .stat .num {
+    font-size: 2em;
+    font-weight: 700;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-stats .stat .label {
+    font-size: 0.8em;
+    color: var(--text-dim);
+    margin-top: 2px;
+}
+
+/* ── Sections ── */
+section { padding: 100px 0; }
+
+.section-label {
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.section-title {
+    font-size: 2.2em;
+    font-weight: 700;
+    color: var(--text-bright);
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+}
+
+.section-subtitle {
+    font-size: 1.1em;
+    color: var(--text-dim);
+    max-width: 600px;
+    margin-bottom: 48px;
+}
+
+/* ── Features grid ── */
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.feature-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    transition: border-color 0.3s, transform 0.3s;
+}
+
+.feature-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.feature-card .icon {
+    font-size: 2em;
+    margin-bottom: 16px;
+}
+
+.feature-card h3 {
+    font-size: 1.1em;
+    font-weight: 600;
+    color: var(--text-bright);
+    margin-bottom: 8px;
+}
+
+.feature-card p {
+    font-size: 0.9em;
+    color: var(--text-dim);
+    line-height: 1.6;
+}
+
+/* ── Install section ── */
+.install-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.install-step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.install-step .step-num {
+    background: var(--gradient);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.85em;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.install-step .step-content h4 {
+    font-size: 1em;
+    font-weight: 600;
+    color: var(--text-bright);
+    margin-bottom: 4px;
+}
+
+.install-step .step-content p {
+    font-size: 0.9em;
+    color: var(--text-dim);
+}
+
+.code-block {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    position: relative;
+    overflow-x: auto;
+}
+
+.code-block .lang-tag {
+    position: absolute;
+    top: 10px; right: 12px;
+    font-size: 0.7em;
+    color: var(--text-dim);
+    background: var(--bg-card);
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.code-block code {
+    font-family: var(--mono);
+    font-size: 0.85em;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre;
+}
+
+.code-block .comment { color: #6e7681; font-style: italic; }
+.code-block .keyword  { color: #ff7b72; }
+.code-block .string   { color: #a5d6ff; }
+.code-block .func     { color: #d2a8ff; }
+.code-block .var      { color: #ffa657; }
+.code-block .prompt   { color: var(--accent2); }
+
+.copy-btn {
+    position: absolute;
+    bottom: 10px; right: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 0.75em;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font);
+}
+
+.copy-btn:hover {
+    color: var(--text);
+    border-color: var(--text-dim);
+}
+
+.copy-btn.copied {
+    background: var(--accent2);
+    color: #000;
+    border-color: var(--accent2);
+}
+
+/* ── Requirements ── */
+.reqs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.req-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+}
+
+.req-card .req-icon { font-size: 1.8em; margin-bottom: 8px; }
+.req-card .req-label { font-size: 0.85em; color: var(--text-dim); }
+.req-card .req-value { font-size: 1.1em; font-weight: 600; color: var(--text-bright); }
+
+/* ── Commands ── */
+.cmd-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.cmd-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: border-color 0.2s;
+}
+
+.cmd-item:hover { border-color: var(--accent); }
+
+.cmd-item .cmd-icon { font-size: 1.2em; flex-shrink: 0; }
+.cmd-item .cmd-text { font-family: var(--mono); font-size: 0.85em; color: var(--text); }
+
+/* ── Architecture diagram ── */
+.arch-diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 32px;
+    margin: 24px 0;
+    overflow-x: auto;
+}
+
+.arch-diagram pre {
+    font-family: var(--mono);
+    font-size: 0.8em;
+    line-height: 1.5;
+    color: var(--text-dim);
+}
+
+/* ── FAQ ── */
+.faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.faq-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.faq-question {
+    padding: 16px 20px;
+    font-weight: 600;
+    color: var(--text-bright);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+}
+
+.faq-question:hover { background: var(--bg-elevated); }
+
+.faq-question .arrow {
+    transition: transform 0.2s;
+    font-size: 0.85em;
+    color: var(--text-dim);
+}
+
+.faq-item.open .faq-question .arrow { transform: rotate(180deg); }
+
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+}
+
+.faq-item.open .faq-answer {
+    max-height: 300px;
+    padding: 0 20px 16px;
+}
+
+.faq-answer p { font-size: 0.9em; color: var(--text-dim); line-height: 1.7; }
+
+/* ── Divider ── */
+.divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 0;
+}
+
+/* ── Footer ── */
+footer {
+    border-top: 1px solid var(--border);
+    padding: 48px 0;
+    text-align: center;
+}
+
+footer .footer-logo {
+    font-weight: 700;
+    font-size: 1.2em;
+    color: var(--text-bright);
+    margin-bottom: 8px;
+}
+
+footer p { font-size: 0.9em; color: var(--text-dim); }
+
+footer .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+}
+
+footer .footer-links a {
+    color: var(--text-dim);
+    text-decoration: none;
+    font-size: 0.9em;
+    transition: color 0.2s;
+}
+
+footer .footer-links a:hover { color: var(--text); }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+    .hero h1 { font-size: 2em; }
+    .hero-stats { gap: 24px; }
+    .hero-stats .stat .num { font-size: 1.5em; }
+    .section-title { font-size: 1.6em; }
+    .features-grid { grid-template-columns: 1fr; }
+    .reqs-grid { grid-template-columns: 1fr 1fr; }
+    .cmd-grid { grid-template-columns: 1fr; }
+    nav .nav-links a:not(.btn-primary) { display: none; }
+    section { padding: 60px 0; }
+}
+
+/* ── Horizontal rule ── */
+hr { border: none; height: 1px; background: var(--border); margin: 0; }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav>
+    <div class="nav-inner">
+        <a href="#" class="logo">Are <span>.</span></a>
+        <div class="nav-links">
+            <a href="#features">Características</a>
+            <a href="#install">Instalar</a>
+            <a href="#requirements">Requisitos</a>
+            <a href="#faq">FAQ</a>
+            <a href="#install" class="btn-primary">Instalar Nodo</a>
+        </div>
+    </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="dot"></span>
+                Red descentralizada · Código abierto · Auto-aprendizaje
+            </div>
+            <h1>
+                Tu propio<br>
+                <span class="gradient-text">Are</span>
+            </h1>
+            <p>
+                Cada nodo Are es una red neuronal recurrente que aprende desde cero.
+                Corre en tu propio servidor, sincroniza conocimiento con otros nodos
+                y nunca depende de un servicio centralizado.
+            </p>
+            <div class="hero-actions">
+                <a href="#install" class="btn-primary" style="font-size:1em;padding:14px 32px;">
+                    Instalar Nodo →
+                </a>
+                <a href="#features" class="btn-secondary" style="font-size:1em;padding:14px 32px;">
+                    Cómo funciona
+                </a>
+            </div>
+            <div class="hero-stats">
+                <div class="stat">
+                    <div class="num">&lt;10 min</div>
+                    <div class="label">instalación</div>
+                </div>
+                <div class="stat">
+                    <div class="num">~50K</div>
+                    <div class="label">parámetros</div>
+                </div>
+                <div class="stat">
+                    <div class="num">1</div>
+                    <div class="label">comando</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ FEATURES ═══ -->
+<section id="features">
+    <div class="container">
+        <div class="section-label">Características</div>
+        <h2 class="section-title">¿Por qué ejecutar un nodo Are?</h2>
+        <p class="section-subtitle">
+            Are no es solo otro chatbot. Es una arquitectura descentralizada donde
+            cada nodo es independiente, aprende de sus usuarios y contribuye al
+            conocimiento colectivo de la red.
+        </p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="icon">🧠</div>
+                <h3>Aprendizaje Continuo</h3>
+                <p>
+                    Cada interacción entrena el modelo en tiempo real.
+                    Tu Are aprende exactamente lo que le enseñas,
+                    sin depender de modelos pre-entrenados gigantes.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🌐</div>
+                <h3>Red P2P Descentralizada</h3>
+                <p>
+                    Los nodos Are se descubren y sincronizan entre sí
+                    sin servidor central. Usan IPFS para almacenamiento
+                    distribuido de checkpoints y conocimiento compartido.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🔐</div>
+                <h3>Tus Datos, Tu Control</h3>
+                <p>
+                    Todo corre en tu servidor. Los datos de los usuarios,
+                    conversaciones y checkpoints nunca salen de tu
+                    infraestructura. Sin dependencias externas.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">⚡</div>
+                <h3>Ligero y Rápido</h3>
+                <p>
+                    Solo ~50K parámetros. Entrena en CPU en menos de
+                    500ms por oración. Corre en una Raspberry Pi o en
+                    el VPS más pequeño.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📡</div>
+                <h3>Background Worker</h3>
+                <p>
+                    Tareas automáticas: heartbeat entre peers,
+                    publicación en IPFS DHT, sincronización periódica
+                    de checkpoints. Cero mantenimiento.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📊</div>
+                <h3>Dashboard en Vivo</h3>
+                <p>
+                    Monitorea el estado de la red P2P, IPFS, peers
+                    y estadísticas globales desde un dashboard web
+                    con auto-refresh cada 15 segundos.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ ARCHITECTURE ═══ -->
+<section id="architecture">
+    <div class="container">
+        <div class="section-label">Arquitectura</div>
+        <h2 class="section-title">Cómo funciona la red</h2>
+        <p class="section-subtitle">
+            Cada nodo Are es autónomo pero colaborativo. Así se conectan.
+        </p>
+        <div class="arch-diagram">
+<pre>
+                    RED P2P DESCENTRALIZADA
+
+  ┌──────────┐      ┌──────────┐      ┌──────────┐
+  │ Nodo A   │◄────►│ Nodo B   │◄────►│ Nodo C   │
+  │ Master   │  P2P │ Peer     │  P2P │ Peer     │
+  │ :80      │ sync │ :8081    │ sync │ :8082    │
+  └────┬─────┘      └────┬─────┘      └────┬─────┘
+       │                 │                 │
+       └────────┬────────┴────────┬────────┘
+                │                 │
+                ▼                 ▼
+        ┌──────────────────────────────┐
+        │       IPFS DHT (Kademlia)     │
+        │  Descubrimiento & Almacenam. │
+        │  Checkpoints distribuidos     │
+        └──────────────────────────────┘
+</pre>
+        </div>
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ INSTALL ═══ -->
+<section id="install">
+    <div class="container">
+        <div class="section-label">Instalación</div>
+        <h2 class="section-title">Ejecuta tu nodo en segundos</h2>
+        <p class="section-subtitle">
+            Solo necesitas Docker y un par de comandos. No importa si es un VPS,
+            un servidor dedicado o tu PC — el proceso es el mismo.
+        </p>
+
+        <h3 style="color:var(--text-bright);font-weight:600;margin-bottom:20px;">
+            Instalación rápida (recomendada)
+        </h3>
+        <div class="code-block">
+            <span class="lang-tag">bash</span>
+            <code><span class="comment"># Descargar y ejecutar el instalador interactivo</span>
+<span class="prompt">$</span> <span class="func">curl</span> -fsSL https://raw.githubusercontent.com/ledvideoclub101-oss/are/main/install.sh | bash
+</code>
+            <button class="copy-btn" type="button">Copiar</button>
+        </div>
+
+        <h3 style="color:var(--text-bright);font-weight:600;margin:40px 0 20px;">
+            Instalación manual paso a paso
+        </h3>
+
+        <div class="install-steps">
+            <div class="install-step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h4>Clonar el repositorio</h4>
+                    <p>Obtén el código fuente de Are.</p>
+                </div>
+            </div>
+            <div class="code-block" style="margin-top:0;">
+                <span class="lang-tag">bash</span>
+                <code><span class="prompt">$</span> git <span class="keyword">clone</span> https://github.com/ledvideoclub101-oss/are.git
+<span class="prompt">$</span> <span class="keyword">cd</span> are</code>
+                <button class="copy-btn" type="button">Copiar</button>
+            </div>
+
+            <div class="install-step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h4>Crear docker-compose.yml</h4>
+                    <p>Configura el nombre del nodo, IP pública y puerto.</p>
+                </div>
+            </div>
+            <div class="code-block" style="margin-top:0;">
+                <span class="lang-tag">yaml</span>
+                <code><span class="keyword">services:</span>
+  are-ai:
+    <span class="keyword">build:</span> .
+    <span class="keyword">ports:</span>
+      - <span class="string">"80:8000"</span>
+    <span class="keyword">volumes:</span>
+      - ./backend/data:/app/backend/data
+    <span class="keyword">environment:</span>
+      - PEER_NODE_NAME=mi-nodo
+      - PEER_NODE_HOST=1.2.3.4       <span class="comment"># ← TU IP AQUÍ</span>
+      - PEER_API_PORT=80
+    <span class="keyword">restart:</span> unless-stopped</code>
+                <button class="copy-btn" type="button">Copiar</button>
+            </div>
+
+            <div class="install-step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h4>Construir y arrancar</h4>
+                    <p>Docker construye la imagen y arranca el contenedor.</p>
+                </div>
+            </div>
+            <div class="code-block" style="margin-top:0;">
+                <span class="lang-tag">bash</span>
+                <code><span class="prompt">$</span> docker compose <span class="keyword">up</span> -d --build</code>
+                <button class="copy-btn" type="button">Copiar</button>
+            </div>
+
+            <div class="install-step">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <h4>Registrar en la red P2P</h4>
+                    <p>Conecta tu nodo con otros nodos Are existentes.</p>
+                </div>
+            </div>
+            <div class="code-block" style="margin-top:0;">
+                <span class="lang-tag">bash</span>
+                <code><span class="comment"># Registrar este nodo en el maestro</span>
+<span class="prompt">$</span> curl -X POST http://IP_DEL_MAESTRO/api/p2p/register \
+  -H <span class="string">"Content-Type: application/json"</span> \
+  -d <span class="string">'{"node_id":"mi-nodo","name":"mi-nodo",
+       "host":"TU_IP","api_port":80}'</span>
+
+<span class="comment"># Sincronizar checkpoint</span>
+<span class="prompt">$</span> curl -X POST <span class="string">"http://localhost:80/api/p2p/sync-checkpoint?host=IP_DEL_MAESTRO&port=80"</span></code>
+                <button class="copy-btn" type="button">Copiar</button>
+            </div>
+
+            <div class="install-step">
+                <div class="step-num">5</div>
+                <div class="step-content">
+                    <h4>Verificar</h4>
+                    <p>Confirma que todo funciona correctamente.</p>
+                </div>
+            </div>
+            <div class="code-block" style="margin-top:0;">
+                <span class="lang-tag">bash</span>
+                <code><span class="prompt">$</span> curl http://localhost:80/api/health      <span class="comment"># → {"status":"ok"}</span>
+<span class="prompt">$</span> curl http://localhost:80/api/p2p/peers   <span class="comment"># → tus peers</span>
+<span class="prompt">$</span> curl http://localhost:80/api/global/stats <span class="comment"># → vocabulario global</span></code>
+                <button class="copy-btn" type="button">Copiar</button>
+            </div>
+        </div>
+
+        <div class="code-block" style="margin-top:40px;border-color:var(--accent2);background:var(--bg-card);">
+            <span class="lang-tag">todo-en-uno</span>
+            <code><span class="comment"># Con --auto y las flags adecuadas, instalas un nodo completo en una línea:</span>
+<span class="prompt">$</span> <span class="func">curl</span> -fsSL https://raw.githubusercontent.com/ledvideoclub101-oss/are/main/install.sh \
+  | bash -s -- --auto --name mi-nodo --host TU_IP --master IP_MAESTRO
+</code>
+            <button class="copy-btn" type="button">Copiar</button>
+        </div>
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ REQUIREMENTS ═══ -->
+<section id="requirements">
+    <div class="container">
+        <div class="section-label">Requisitos</div>
+        <h2 class="section-title">¿Qué necesito?</h2>
+        <p class="section-subtitle">
+            Cualquier máquina con Docker funciona. Aquí están los mínimos recomendados.
+        </p>
+        <div class="reqs-grid">
+            <div class="req-card">
+                <div class="req-icon">💻</div>
+                <div class="req-label">CPU</div>
+                <div class="req-value">1 core</div>
+            </div>
+            <div class="req-card">
+                <div class="req-icon">🧠</div>
+                <div class="req-label">RAM</div>
+                <div class="req-value">1 GB</div>
+            </div>
+            <div class="req-card">
+                <div class="req-icon">💾</div>
+                <div class="req-label">Disco</div>
+                <div class="req-value">5 GB</div>
+            </div>
+            <div class="req-card">
+                <div class="req-icon">🐳</div>
+                <div class="req-label">Docker</div>
+                <div class="req-value">24+</div>
+            </div>
+            <div class="req-card">
+                <div class="req-icon">🌐</div>
+                <div class="req-label">SO</div>
+                <div class="req-value">Linux</div>
+            </div>
+            <div class="req-card">
+                <div class="req-icon">🔌</div>
+                <div class="req-label">IP Pública</div>
+                <div class="req-value">Opcional</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ COMMANDS ═══ -->
+<section id="commands">
+    <div class="container">
+        <div class="section-label">Referencia</div>
+        <h2 class="section-title">Comandos útiles</h2>
+        <p class="section-subtitle">
+            Una vez instalado, aquí tienes los comandos más comunes para gestionar tu nodo.
+        </p>
+        <div class="cmd-grid">
+            <div class="cmd-item">
+                <div class="cmd-icon">📋</div>
+                <div class="cmd-text">docker logs are-ai-baby -f</div>
+            </div>
+            <div class="cmd-item">
+                <div class="cmd-icon">⏹️</div>
+                <div class="cmd-text">docker compose down</div>
+            </div>
+            <div class="cmd-item">
+                <div class="cmd-icon">▶️</div>
+                <div class="cmd-text">docker compose up -d</div>
+            </div>
+            <div class="cmd-item">
+                <div class="cmd-icon">🔄</div>
+                <div class="cmd-text">docker compose up -d --build</div>
+            </div>
+            <div class="cmd-item">
+                <div class="cmd-icon">🔗</div>
+                <div class="cmd-text">curl localhost/api/p2p/peers</div>
+            </div>
+            <div class="cmd-item">
+                <div class="cmd-icon">🧠</div>
+                <div class="cmd-text">curl localhost/api/global/stats</div>
+            </div>
+            <div class="cmd-item">
+                <div class="cmd-icon">📡</div>
+                <div class="cmd-text">curl localhost/api/background/status</div>
+            </div>
+            <div class="cmd-item">
+                <div class="cmd-icon">📊</div>
+                <div class="cmd-text">Abrir /decentralized-dashboard</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ USE CASES ═══ -->
+<section id="usecases">
+    <div class="container">
+        <div class="section-label">Usos</div>
+        <h2 class="section-title">Ideas para tu nodo</h2>
+        <p class="section-subtitle">
+            Un nodo Are puede usarse de muchas formas. Aquí algunas ideas.
+        </p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="icon">👤</div>
+                <h3>Asistente Personal</h3>
+                <p>
+                    Cada miembro de tu familia o equipo puede tener su propio
+                    Are con personalidad única. El conocimiento se comparte
+                    globalmente pero cada identidad es privada.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🏢</div>
+                <h3>Red Corporativa</h3>
+                <p>
+                    Despliega nodos Are en múltiples servidores internos.
+                    El conocimiento aprendido en un departamento se propaga
+                    a todos los demás sin depender de la nube.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🌍</div>
+                <h3>Infraestructura Pública</h3>
+                <p>
+                    Hospeda un nodo accesible públicamente para que cualquier
+                    persona pueda crear su Are. Tu nodo contribuye al ecosistema
+                    global mientras mantienes el control.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ FAQ ═══ -->
+<section id="faq">
+    <div class="container">
+        <div class="section-label">FAQ</div>
+        <h2 class="section-title">Preguntas frecuentes</h2>
+        <p class="section-subtitle">
+            Respuestas rápidas a las dudas más comunes sobre la instalación y operación de nodos Are.
+        </p>
+        <div class="faq-list">
+            <div class="faq-item">
+                <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                    ¿Puedo instalar Are sin Docker?
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Sí, puedes ejecutar el backend directamente con Python si tienes Python 3.12+ y las dependencias instaladas (torch, fastapi, uvicorn). Sin embargo, Docker es el método recomendado porque maneja automáticamente todas las dependencias y el aislamiento.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                    ¿Qué pasa si mi VPS se cae?
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Si solo tienes un nodo, el servicio deja de estar disponible hasta que el servidor vuelva. Sin embargo, los datos están en un volumen persistente y el checkpoint global está publicado en IPFS, por lo que no se pierde nada. Al reiniciar, todo continúa donde quedó. Para tolerancia a fallos real, ejecuta múltiples nodos en diferentes servidores.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                    ¿Necesito IPFS instalado en el servidor?
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>No es obligatorio. Si no tienes IPFS, todas las funcionalidades que dependen de él (publicación descentralizada, descubrimiento DHT) fallan silenciosamente y el nodo funciona solo con HTTP entre peers. Si quieres la funcionalidad P2P completa, puedes instalar IPFS en el mismo servidor o en un contenedor separado.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                    ¿Los datos de los usuarios se replican entre nodos?
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>No automáticamente. Cada nodo tiene su propia base de datos SQLite. Los usuarios existen solo en el nodo donde se crearon. Sin embargo, puedes exportar el checkpoint de un usuario desde un nodo e importarlo en otro usando los endpoints <code>POST /api/model/export</code> y <code>POST /api/model/import</code>.</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                    ¿Cuánto tarda el primer build?
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>El primer <code>docker compose build</code> puede tomar 5-10 minutos porque descarga la imagen base de Python e instala PyTorch. Los builds posteriores son mucho más rápidos (segundos) gracias al caché de Docker. Si tienes prisa, puedes usar una imagen pre-construida (próximamente).</p>
+                </div>
+            </div>
+            <div class="faq-item">
+                <div class="faq-question" onclick="this.parentElement.classList.toggle('open')">
+                    ¿Puedo conectar mi nodo a la red sin IP pública?
+                    <span class="arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    <p>Sí, pero con limitaciones. Sin IP pública no puedes recibir conexiones entrantes de otros nodos, pero tu nodo puede conectarse a nodos públicos como cliente. Puedes usar servicios como ngrok, Tailscale o un VPS con proxy reverso para exponer tu nodo.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══ CTA ═══ -->
+<section style="padding:80px 0;text-align:center;">
+    <div class="container">
+        <h2 class="section-title" style="margin-bottom:12px;">
+            ¿Listo para ejecutar tu propio Are?
+        </h2>
+        <p style="color:var(--text-dim);font-size:1.1em;max-width:500px;margin:0 auto 32px;">
+            Instala tu nodo ahora y únete a la red descentralizada de Ares que aprenden desde cero.
+        </p>
+        <a href="#install" class="btn-primary" style="font-size:1.1em;padding:16px 40px;">
+            Comenzar instalación →
+        </a>
+    </div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+    <div class="container">
+        <div class="footer-logo">Are <span style="background:var(--gradient);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">.</span></div>
+        <div class="footer-links">
+            <a href="#features">Características</a>
+            <a href="#install">Instalación</a>
+            <a href="#faq">FAQ</a>
+            <a href="https://github.com/ledvideoclub101-oss/are">GitHub</a>
+            <a href="https://codebuff.com/docs">Documentación</a>
+        </div>
+        <p>Red neuronal recurrente descentralizada que aprende desde cero.</p>
+        <p style="margin-top:4px;font-size:0.8em;">Código abierto · Sin servidores centrales · Tu control</p>
+    </div>
+</footer>
+
+<script>
+// Copy buttons
+document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const code = this.parentElement.querySelector('code');
+        if (!code) return;
+        const text = code.textContent.replace(/\$ /g, '').trim();
+        navigator.clipboard.writeText(text).then(() => {
+            this.textContent = 'Copiado ✓';
+            this.classList.add('copied');
+            setTimeout(() => {
+                this.textContent = 'Copiar';
+                this.classList.remove('copied');
+            }, 2000);
+        });
+    });
+});
+</script>
+
+</body>
+</html>

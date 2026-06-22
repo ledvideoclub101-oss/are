@@ -1,0 +1,6 @@
+{
+  "cid": "QmeXgwo1GDxvZzmTekW2frNKmC8CdVYcvzbXaG3UgoxQif",
+  "checkpoint_sha256": "3a891fdd626bf0178dcea340804ca707968ace3cae47880e93ca8b855a7d8486",
+  "published_at": 1782143439.4144769,
+  "file": "/app/backend/data/global/global_checkpoint.pt"
+}
